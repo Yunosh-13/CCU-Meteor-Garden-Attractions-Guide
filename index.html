@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCU 流星花園導覽</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, "Noto Sans TC", sans-serif;
+  background: #f5f3ed;
+  color: #333;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.app {
+  width: 100%;
+  max-width: 480px;
+  height: 100vh;
+  height: 100dvh;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  overflow: hidden;
+}
+
+/* 頂部 */
+header {
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border-bottom: 1px solid #eee;
+}
+
+header h1 {
+  font-size: 16px;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.language-btn {
+  flex-shrink: 0;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 20px;
+  padding: 6px 12px;
+}
+
+/* 頁面 */
+.page {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.page.active {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Map 頁面 */
+.map-area {
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f3ed;
+  overflow: auto;
+}
+
+.map-stage {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  flex-shrink: 0;
+}
+
+.map-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.map-placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #e9e6dc;
+  border: 2px dashed #c7c1b2;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+  color: #777;
+}
+
+/* 建築物標記 */
+.marker {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  border: none;
+  background: transparent;
+  font-size: 18px;
+  padding: 0;
+  filter: drop-shadow(0 2px 2px #999);
+  z-index: 2;
+}
+
+.marker-label {
+  position: absolute;
+  transform: translateX(-50%);
+  background: white;
+  padding: 4px 9px;
+  border-radius: 12px;
+  white-space: nowrap;
+  font-size: 12px;
+  box-shadow: 0 1px 5px #aaa;
+  z-index: 2;
+}
+
+/* 分類 */
+.categories {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.category {
+  white-space: nowrap;
+  background: #f2f0e9;
+  border: none;
+  border-radius: 20px;
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+/* Popup */
+.popup {
+  display: none;
+  position: fixed;
+  z-index: 10;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 76px;
+  width: calc(100% - 24px);
+  max-width: 456px;
+  max-height: 65%;
+  overflow-y: auto;
+  background: white;
+  padding: 17px;
+  border-radius: 16px;
+  box-shadow: 0 3px 20px #0003;
+}
+
+.popup.show {
+  display: block;
+}
+
+.popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.popup h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.close-btn {
+  flex-shrink: 0;
+  border: none;
+  background: #eee;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  font-size: 18px;
+}
+
+.section-title {
+  font-size: 16px;
+  margin: 18px 0 10px;
+}
+
+.scene-card {
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 12px;
+}
+
+.scene-card h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.photo-grid img {
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #eee;
+}
+
+.photo-placeholder {
+  aspect-ratio: 5 / 4;
+  background: #f1efe9;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 8px;
+  color: #999;
+  font-size: 12px;
+}
+
+.photo-caption {
+  font-size: 11px;
+  color: #777;
+  margin-top: 4px;
+}
+
+.directions {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #555;
+  margin-top: 10px;
+}
+
+.facility-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.facility-item {
+  background: #f2f0e9;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.text-muted {
+  color: #888;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* 下一個景點 */
+.next-stop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #eee;
+}
+
+.secondary-btn {
+  background: #f3f6f2;
+  color: #58745e;
+  border: 1px solid #d9e2da;
+  border-radius: 8px;
+  padding: 9px 13px;
+}
+
+/* 其他頁面 */
+.content-page {
+  padding: 20px;
+}
+
+.content-page h2 {
+  margin-top: 0;
+}
+
+.info-card {
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 12px;
+  background: white;
+}
+
+.info-card h3 {
+  margin-top: 0;
+}
+
+.info-card p {
+  line-height: 1.7;
+  font-size: 14px;
+  color: #666;
+  white-space: pre-line;
+}
+
+.action-btn {
+  background: #6d8b74;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 13px;
+}
+
+.history-row {
+  border: 1px solid #eee;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: white;
+}
+
+.history-row-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+}
+
+.history-row-header h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.history-detail-btn {
+  flex-shrink: 0;
+  border: 1px solid #d9e2da;
+  background: #f3f6f2;
+  color: #58745e;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.history-detail {
+  display: none;
+  padding: 0 14px 14px;
+}
+
+.history-detail.open {
+  display: block;
+}
+
+.history-detail p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+/* 底部導覽 */
+nav {
+  height: 64px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: white;
+  border-top: 1px solid #eee;
+}
+
+nav button {
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  color: #777;
+  line-height: 1.6;
+}
+
+nav button.active {
+  color: #668b70;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <header>
+    <h1 data-zh="CCU 流星花園導覽" data-en="CCU Meteor Garden Attractions Guide">CCU 流星花園導覽</h1>
+    <button class="language-btn" id="languageButton" onclick="toggleLanguage()">EN</button>
+  </header>
+
+  <!-- MAP -->
+  <main class="page active" id="mapPage">
+
+    <div class="categories">
+      <span class="category" data-zh="📍 景點建築" data-en="📍 Attractions">📍 景點建築</span>
+      <span class="category" data-zh="🚻 附近設施" data-en="🚻 Nearby Facilities">🚻 附近設施</span>
+    </div>
+
+    <div class="map-area">
+      <div class="map-stage" id="mapStage">
+
+        <img
+          src="images/campus-map.png"
+          class="map-image"
+          id="mapImage"
+          alt="中正大學校園地圖"
+          onerror="this.style.display='none'; document.getElementById('mapPlaceholder').style.display='flex';"
+        >
+
+        <div
+          class="map-placeholder"
+          id="mapPlaceholder"
+          style="display:none;"
+        >
+          <div>
+            <p data-zh="校園地圖尚未載入" data-en="Campus map is not available yet">校園地圖尚未載入</p>
+            <small data-zh="請確認 images/campus-map.png 是否存在" data-en="Please check that images/campus-map.png exists">請確認 images/campus-map.png 是否存在</small>
+          </div>
+        </div>
+
+        <!-- 建築物標記會由 JavaScript 自動產生 -->
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- TOUR -->
+  <main class="page content-page" id="tourPage">
+    <h2 data-zh="🚶 導覽路線" data-en="🚶 Tour">🚶 導覽路線</h2>
+    <p class="text-muted" data-zh="依照建議順序參觀校園景點，你可以自由選擇想參觀的地點。"
+       data-en="Explore the campus attractions in the suggested order, or choose any stop you like.">
+      依照建議順序參觀校園景點，你可以自由選擇想參觀的地點。
+    </p>
+
+    <div id="tourList"></div>
+  </main>
+
+  <!-- HISTORY -->
+  <main class="page content-page" id="historyPage">
+    <h2 data-zh="🏛️ 建築歷史" data-en="🏛️ History">🏛️ 建築歷史</h2>
+    <p class="text-muted" data-zh="點選各建築旁的「詳細說明」，即可閱讀建築特色與歷史。"
+       data-en="Select “Details” beside a location to read about its architecture and history.">
+      點選各建築旁的「詳細說明」，即可閱讀建築特色與歷史。
+    </p>
+
+    <div id="historyList"></div>
+  </main>
+
+  <!-- MORE -->
+  <main class="page content-page" id="morePage">
+    <h2 data-zh="☰ 更多資訊" data-en="☰ More">☰ 更多資訊</h2>
+
+    <div class="info-card">
+      <h3 data-zh="ℹ️ 關於本站" data-en="ℹ️ About">ℹ️ 關於本站</h3>
+      <p data-zh="製作目的：希望能幫到一些為了流星花園慕名而來的遊客，更直觀的找到景點位置，以及廁所、飲水機等等。" data-en="Our purpose: to help visitors drawn here by Meteor Garden easily find the filming locations, as well as restrooms, water dispensers, and more.">製作目的：希望能幫到一些為了流星花園慕名而來的遊客，更直觀的找到景點位置，以及廁所、飲水機等等。</p>
+    </div>
+
+    <div class="info-card">
+      <h3 data-zh="📖 使用說明" data-en="📖 How to Use">📖 使用說明</h3>
+      <p data-zh="點擊地圖上的景點標記，即可查看介紹、照片與前往方式。" data-en="Tap a map marker to view the location description, photos, and directions.">點擊地圖上的景點標記，即可查看介紹、照片與前往方式。</p>
+    </div>
+
+    <div class="info-card">
+      <h3 data-zh="🎓 校園資訊" data-en="🎓 Campus Information">🎓 校園資訊</h3>
+      <p data-zh="提供訪客參觀校園時需要注意的事項。" data-en="Useful information for visitors exploring the campus.">提供訪客參觀校園時需要注意的事項。</p>
+    </div>
+
+    <div class="info-card">
+      <h3 data-zh="📷 資料與圖片來源" data-en="📷 Credits">📷 資料與圖片來源</h3>
+      <p data-zh="後續在此列出劇照、實景照片、地圖及文字資料來源。" data-en="Sources for drama stills, on-site photos, maps, and written information will be listed here.">後續在此列出劇照、實景照片、地圖及文字資料來源。</p>
+    </div>
+  </main>
+
+  <!-- 建築物 Popup -->
+  <section class="popup" id="buildingPopup">
+    <div class="popup-header">
+      <h2 id="popupBuildingName">圖資大樓</h2>
+      <button class="close-btn" onclick="closePopup()">×</button>
+    </div>
+
+    <h3 class="section-title" id="sceneSectionTitle">🎬 劇中取景位置</h3>
+    <div id="sceneList"></div>
+
+    <h3 class="section-title" id="facilitySectionTitle">🚻 附近可使用設施</h3>
+    <div class="facility-list" id="facilityList"></div>
+
+    <p class="text-muted" id="noFacilityMessage"></p>
+
+    <button class="action-btn" id="popupHistoryButton" onclick="openHistoryFromPopup()">
+      查看建築歷史
+    </button>
+
+    <!-- 下一個景點按鈕，由 JavaScript 產生 -->
+    <div class="next-stop" id="nextStop"></div>
+  </section>
+
+  <!-- 底部導覽 -->
+  <nav>
+    <button class="active" onclick="showPage('mapPage', this)">
+      🗺️<br><span data-zh="地圖" data-en="Map">地圖</span>
+    </button>
+
+    <button onclick="showPage('tourPage', this)">
+      🚶<br><span data-zh="導覽" data-en="Tour">導覽</span>
+    </button>
+
+    <button onclick="showPage('historyPage', this)">
+      🏛️<br><span data-zh="歷史" data-en="History">歷史</span>
+    </button>
+
+    <button onclick="showPage('morePage', this)">
+      ☰<br><span data-zh="更多" data-en="More">更多</span>
+    </button>
+  </nav>
+
+</div>
+
+<script>
+/* ==================================
+   1. 語言設定
+   zh = 中文；en = English
+================================== */
+let currentLanguage = "zh";
+
+function textFor(zh, en) {
+  return currentLanguage === "zh" ? zh : en;
+}
+
+function toggleLanguage() {
+  currentLanguage = currentLanguage === "zh" ? "en" : "zh";
+  applyLanguage();
+  renderMarkers();
+  renderHistory();
+  renderTour();
+
+  if (window.currentBuildingId &&
+      document.getElementById("buildingPopup").classList.contains("show")) {
+    openPopup(window.currentBuildingId);
+  }
+}
+
+function applyLanguage() {
+  document.documentElement.lang = currentLanguage === "zh" ? "zh-Hant" : "en";
+  document.title = textFor("CCU 流星花園導覽", "CCU Meteor Garden Attractions Guide");
+
+  document.querySelectorAll("[data-zh][data-en]").forEach(element => {
+    element.textContent = currentLanguage === "zh"
+      ? element.dataset.zh
+      : element.dataset.en;
+  });
+
+  document.getElementById("languageButton").textContent =
+    currentLanguage === "zh" ? "EN" : "中文";
+
+  document.getElementById("sceneSectionTitle").textContent =
+    textFor("🎬 劇中取景位置", "🎬 Filming Locations");
+
+  document.getElementById("facilitySectionTitle").textContent =
+    textFor("🚻 附近可使用設施", "🚻 Nearby Facilities");
+
+  document.getElementById("popupHistoryButton").textContent =
+    textFor("查看建築歷史", "View Building History");
+}
+
+/* ==================================
+   2. 景點資料
+   新增或修改景點時，主要修改這裡。
+   景點順序就是導覽順序。
+   historyZh / historyEn：建築特色與歷史
+   filmingLocations：劇中場景及照片
+================================== */
+
+const buildings = [
+  {
+    id: "activity-center",
+    nameZh: "活動中心",
+    nameEn: "Activity Center",
+    x: 55, y: 50, // 暫定地圖位置，請依底圖調整
+    filmingLocations: [
+      {
+        id: "activity-scene-1",
+        nameZh: "活動中心場景一",
+        nameEn: "Activity Center Scene 1",
+        dramaImage: "images/activity-drama-1.jpg",
+        realImage: "images/activity-real-1.jpg",
+        descriptionZh: "請填入活動中心第一個場景的中文介紹。",
+        descriptionEn: "Please add the English introduction for the first Activity Center scene.",
+        directionsZh: "請填入前往活動中心第一個取景位置的方式。",
+        directionsEn: "Add directions to the first filming location at the Activity Center."
+      },
+      {
+        id: "activity-scene-2",
+        nameZh: "活動中心場景二",
+        nameEn: "Activity Center Scene 2",
+        dramaImage: "images/activity-drama-2.jpg",
+        realImage: "images/activity-real-2.jpg",
+        descriptionZh: "請填入活動中心第二個場景的中文介紹。",
+        descriptionEn: "Please add the English introduction for the second Activity Center scene.",
+        directionsZh: "請填入前往活動中心第二個取景位置的方式。",
+        directionsEn: "Add directions to the second filming location at the Activity Center."
+      }
+    ],
+    facilities: [
+      { icon: "🚻", nameZh: "廁所", nameEn: "Restroom" },
+      { icon: "🥤", nameZh: "販賣機", nameEn: "Vending Machine" }
+    ],
+    historyZh: "請填入活動中心的建築特色、興建背景、樓層及主要用途。",
+    historyEn: "Add the Activity Center’s architectural features, background, floors, and main functions."
+  },
+  {
+    id: "quiet-lake",
+    nameZh: "寧靜湖",
+    nameEn: "Quiet Lake",
+    x: 50, y: 55, // 暫定地圖位置，請依底圖調整
+    dramaImage: "images/quiet-lake-drama.jpg",
+    realImage: "images/quiet-lake-real.jpg",
+    filmingLocations: [],
+    facilities: [],
+    historyZh: "寧靜湖為校園景觀地點。此處可補充湖區的設置背景、景觀特色及周邊環境介紹。",
+    historyEn: "Quiet Lake is a campus landscape feature. Add its background, landscape characteristics, and information about the surrounding area here."
+  },
+  {
+    id: "central-fountain",
+    nameZh: "中央噴泉",
+    nameEn: "Central Fountain",
+    x: 60, y: 50, // 暫定地圖位置，請依底圖調整
+    dramaImage: "images/central-fountain-drama.jpg",
+    realImage: "images/central-fountain-real.jpg",
+    filmingLocations: [],
+    facilities: [],
+    historyZh: "此處可補充中央噴泉的設置背景、設計特色及其在校園中的位置與功能。",
+    historyEn: "Add the background, design features, location, and function of the Central Fountain here."
+  },
+  {
+    id: "library",
+    nameZh: "圖資大樓",
+    nameEn: "Library and Information Building",
+    x: 55, y: 55, // 暫定地圖位置，請依底圖調整
+    filmingLocations: [
+      {
+        id: "library-scene-1",
+        nameZh: "置物櫃走廊",
+        nameEn: "Locker Hallway",
+        dramaImage: "images/library-drama-1.jpg",
+        realImage: "images/library-real-1.jpg",
+        descriptionZh: "本場景為劇中極具代表性的校園角落。故事開端，杉菜與好友曾在此處閒聊；隨後，這裡更成為 F4 宣示權威的舞台——凡是被打開並貼上「紅字條」的置物櫃，便象徵該名學生已成為 F4 的警告對象。同時，男女主角杉菜與道明寺多場張力十足的爭執戲碼，也在此留下了令人難忘的經典畫面。",
+        descriptionEn: "This hallway of lockers serves as one of the most iconic campus settings in Meteor Garden. Early in the series, Shan Cai is seen chatting casually here with her friends. Later, the space transforms into a stage for F4 to assert their dominance—any locker pried open and tagged with a \"red notice\" signified that the student had become F4’s latest target. This corridor also served as the backdrop for several intense, unforgettable confrontations between the leads, Shan Cai and Dao Ming Si.",
+        directionsZh: "請填入從圖資大樓入口前往置物櫃走廊的方式。",
+        directionsEn: "Add directions from the Library and Information Building entrance to the locker hallway."
+      }
+    ],
+    facilities: [
+      { icon: "🚻", nameZh: "廁所", nameEn: "Restroom" },
+      { icon: "🥤", nameZh: "販賣機", nameEn: "Vending Machine" }
+    ],
+    historyZh: "坐落於校園核心的圖資大樓，憑藉四通八達的動線，成為師生課餘最常駐足的交流場域。本建築由王秋華建築師操刀設計，規劃為地上八層、地下一層；順應地形與動線，從正面噴水池望見的一樓，實為建築的二樓主要入口。\n\n為消弭建築量體的壓迫感，建築師在二樓入口處闢建了可舉辦多元活動的戶外廣場。廣場上供人休憩的圓形植栽區採「非對稱排列」，為空間注入輕鬆活潑的律動感；而入口處「退縮門廊」與「挑高柱」，不僅形塑出開闊、平易近人的迎賓尺度，挑高柱結構更巧妙融合了美學、耐震與經濟效益。",
+    historyEn: "Situated at the heart of the campus, the Library and Information Building serves as a vibrant hub where students and faculty gather between classes, thanks to its highly accessible layout. Designed by architect Wang Chiu-Hwa, the structure comprises eight floors above ground and one basement level. Cleverly adapting to the terrain and circulation flow, what appears to be the ground floor from the front fountain is actually the building's second-floor main entrance.\n\nTo soften the visual weight of the large structure, Wang created an open outdoor plaza at this entrance to host diverse events. The circular planters—designed for casual seating—are asymmetrically arranged to infuse the space with a lively, relaxed rhythm. Meanwhile, the recessed portico and towering columns not only establish an inviting, approachable scale, but the columns also seamlessly balance aesthetics, seismic resistance, and structural economy."
+  },
+  {
+    id: "classroom-building",
+    nameZh: "共同教室大樓",
+    nameEn: "General Classroom Building",
+    x: 60, y: 45, // 暫定地圖位置，請依底圖調整
+    dramaImage: "images/classroom-building-drama.jpg",
+    realImage: "images/classroom-building-real.jpg",
+    filmingLocations: [],
+    facilities: [
+      { icon: "🚻", nameZh: "廁所", nameEn: "Restroom" },
+      { icon: "🥤", nameZh: "販賣機", nameEn: "Vending Machine" }
+    ],
+    historyZh: "此處可補充共同教室大樓的興建背景、建築特色、空間規劃及主要用途。",
+    historyEn: "Add the building’s background, architectural features, space planning, and main functions here."
+  },
+  {
+    id: "gym-outside",
+    nameZh: "體育館外面",
+    nameEn: "Outside the Gymnasium",
+    x: 45, y: 45, // 暫定地圖位置，請依底圖調整
+    dramaImage: "images/gym-outside-drama.jpg",
+    realImage: "images/gym-outside-real.jpg",
+    filmingLocations: [],
+    facilities: [],
+    historyZh: "此處可補充體育館外部空間的景觀特色、周邊設施及體育館的用途。",
+    historyEn: "Add information about the outdoor space, surrounding facilities, and the Gymnasium’s functions here."
+  },
+  {
+    id: "tree-lined-avenue",
+    nameZh: "林蔭大道",
+    nameEn: "Tree-Lined Avenue",
+    x: 45, y: 70, // 暫定地圖位置，請依底圖調整
+    dramaImage: "images/tree-lined-avenue-drama.jpg",
+    realImage: "images/tree-lined-avenue-real.jpg",
+    filmingLocations: [],
+    facilities: [],
+    historyZh: "此處可補充林蔭大道的植栽特色、景觀規劃及其在校園動線中的角色。",
+    historyEn: "Add information about the avenue’s planting, landscape design, and role in campus circulation here."
+  }
+];
+
+/* 目前地圖上會先顯示七個景點標記。
+   x、y 是相對於地圖圖片的百分比，請依你的 campus-map.png 實際位置微調。 */
+
+/* ==================================
+   3. 產生地圖標記
+================================== */
+
+function renderMarkers() {
+  const mapStage = document.getElementById("mapStage");
+
+  // 清除原本的標記
+  mapStage.querySelectorAll(".marker, .marker-label")
+    .forEach(el => el.remove());
+
+  buildings.forEach(building => {
+    const name = currentLanguage === "zh"
+      ? building.nameZh
+      : building.nameEn;
+
+    // 建立只有圖標的標記
+    const marker = document.createElement("button");
+    marker.className = "marker";
+    marker.textContent = "📍";
+
+    marker.style.left = building.x + "%";
+    marker.style.top = building.y + "%";
+
+    marker.setAttribute(
+      "aria-label",
+      textFor("查看", "View") + " " + name
+    );
+
+    // 點擊圖標後開啟建築物 Popup
+    marker.onclick = () => openPopup(building.id);
+
+    mapStage.appendChild(marker);
+  });
+}
+
+/* ==================================
+   4. 開啟景點 Popup
+================================== */
+function openPopup(buildingId) {
+  const building = buildings.find(item => item.id === buildingId);
+  if (!building) return;
+
+  const name = currentLanguage === "zh" ? building.nameZh : building.nameEn;
+
+  document.getElementById("popupBuildingName").textContent = name;
+
+  renderScenes(building);
+  renderFacilities(building);
+  renderNextStop(building);
+
+  const popup = document.getElementById("buildingPopup");
+  popup.classList.add("show");
+  popup.scrollTop = 0; // 換景點時回到最上方
+  window.currentBuildingId = buildingId;
+}
+
+/* 下一個景點：直接前往，或跳過下一個 */
+function renderNextStop(building) {
+  const box = document.getElementById("nextStop");
+  box.innerHTML = "";
+
+  const index = buildings.indexOf(building);
+  const next = buildings[index + 1];
+  const afterNext = buildings[index + 2];
+
+  const addButton = (className, label, target) => {
+    const button = document.createElement("button");
+    button.className = className;
+    button.textContent = label + (currentLanguage === "zh" ? target.nameZh : target.nameEn);
+    button.onclick = () => openPopup(target.id);
+    box.appendChild(button);
+  };
+
+  if (next) {
+    addButton("action-btn", textFor("前往下一個景點：", "Next stop: "), next);
+  } else {
+    addButton("action-btn", textFor("導覽完成，回到第一站：", "Tour complete. Back to: "), buildings[0]);
+  }
+
+  if (afterNext) {
+    addButton("secondary-btn", textFor("跳過下一站，前往：", "Skip next, go to: "), afterNext);
+  }
+}
+
+/* ==================================
+   5. 顯示場景及照片
+================================== */
+function renderScenes(building) {
+  const sceneList = document.getElementById("sceneList");
+  sceneList.innerHTML = "";
+
+  const sceneHeading = document.getElementById("sceneSectionTitle");
+  const hasScenes = building.filmingLocations && building.filmingLocations.length > 0;
+  sceneHeading.style.display = "block";
+
+  // 有具體取景場景的建築，顯示各場景自己的劇照與實景照。
+  // 其他地點也保留相同的兩個照片欄位；尚未放入圖片時會顯示提示。
+  if (!hasScenes) {
+    const card = document.createElement("div");
+    card.className = "scene-card";
+
+    const photoGrid = document.createElement("div");
+    photoGrid.className = "photo-grid";
+
+    const dramaBox = document.createElement("div");
+    dramaBox.appendChild(createPhoto(
+      building.dramaImage,
+      textFor("劇中畫面", "Drama Still")
+    ));
+    const dramaCaption = document.createElement("div");
+    dramaCaption.className = "photo-caption";
+    dramaCaption.textContent = textFor("🎬 劇中畫面", "🎬 Drama Still");
+    dramaBox.appendChild(dramaCaption);
+
+    const realBox = document.createElement("div");
+    realBox.appendChild(createPhoto(
+      building.realImage,
+      textFor("現場實景", "On-site Photo")
+    ));
+    const realCaption = document.createElement("div");
+    realCaption.className = "photo-caption";
+    realCaption.textContent = textFor("📷 現場實景", "📷 On-site Photo");
+    realBox.appendChild(realCaption);
+
+    photoGrid.appendChild(dramaBox);
+    photoGrid.appendChild(realBox);
+    card.appendChild(photoGrid);
+
+    const note = document.createElement("p");
+    note.className = "directions";
+    note.textContent = textFor(
+      "目前尚未加入此地點的劇照或實景照片；請將照片放入 images 資料夾，並使用程式中設定的檔名。",
+      "Photos for this location have not been added yet. Place them in the images folder using the filenames set in the code."
+    );
+    card.appendChild(note);
+    sceneList.appendChild(card);
+    return;
+  }
+
+  building.filmingLocations.forEach((scene, index) => {
+    const card = document.createElement("div");
+    card.className = "scene-card";
+
+    const title = document.createElement("h3");
+    title.textContent = (index + 1) + ". " +
+      (currentLanguage === "zh" ? scene.nameZh : scene.nameEn);
+
+    const sceneDescription = document.createElement("p");
+    sceneDescription.className = "directions";
+    sceneDescription.textContent =
+      currentLanguage === "zh" ? scene.descriptionZh : scene.descriptionEn;
+
+    const photoGrid = document.createElement("div");
+    photoGrid.className = "photo-grid";
+
+    const dramaBox = document.createElement("div");
+    dramaBox.appendChild(createPhoto(scene.dramaImage, textFor("劇中畫面", "Drama Still")));
+    const dramaCaption = document.createElement("div");
+    dramaCaption.className = "photo-caption";
+    dramaCaption.textContent = textFor("劇中畫面", "Drama Still");
+    dramaBox.appendChild(dramaCaption);
+
+    const realBox = document.createElement("div");
+    realBox.appendChild(createPhoto(scene.realImage, textFor("現場實景", "On-site Photo")));
+    const realCaption = document.createElement("div");
+    realCaption.className = "photo-caption";
+    realCaption.textContent = textFor("現場實景", "On-site Photo");
+    realBox.appendChild(realCaption);
+
+    photoGrid.appendChild(dramaBox);
+    photoGrid.appendChild(realBox);
+
+    const directions = document.createElement("p");
+    directions.className = "directions";
+    directions.textContent = textFor("🧭 前往方式：", "🧭 Directions: ") +
+      (currentLanguage === "zh" ? scene.directionsZh : scene.directionsEn);
+
+    card.appendChild(title);
+    card.appendChild(sceneDescription);
+    card.appendChild(photoGrid);
+    card.appendChild(directions);
+    sceneList.appendChild(card);
+  });
+}
+
+/* ==================================
+   6. 建立照片
+================================== */
+function createPhoto(src, label) {
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = label;
+
+  img.onerror = function() {
+    const placeholder = document.createElement("div");
+    placeholder.className = "photo-placeholder";
+    placeholder.textContent = textFor(label + "尚未加入", label + " not added yet");
+    this.replaceWith(placeholder);
+  };
+
+  return img;
+}
+
+/* ==================================
+   7. 附近設施
+================================== */
+function renderFacilities(building) {
+  const list = document.getElementById("facilityList");
+  const message = document.getElementById("noFacilityMessage");
+  list.innerHTML = "";
+
+  const facilities = building.facilities || [];
+  if (facilities.length === 0) {
+    message.textContent = textFor(
+      "目前沒有已確認可供一般訪客使用的附近設施。",
+      "No nearby facilities have been confirmed for public use yet."
+    );
+    return;
+  }
+
+  message.textContent = "";
+  facilities.forEach(facility => {
+    const item = document.createElement("div");
+    item.className = "facility-item";
+    item.textContent = facility.icon + " " +
+      (currentLanguage === "zh" ? facility.nameZh : facility.nameEn);
+    list.appendChild(item);
+  });
+}
+
+/* ==================================
+   8. 關閉 Popup、切換頁面
+================================== */
+function closePopup() {
+  document.getElementById("buildingPopup").classList.remove("show");
+}
+
+function showPage(pageId, button) {
+  closePopup();
+  document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+  document.getElementById(pageId).classList.add("active");
+  document.querySelectorAll("nav button").forEach(btn => btn.classList.remove("active"));
+  button.classList.add("active");
+}
+
+/* ==================================
+   9. History：先顯示名稱，按按鈕才展開
+================================== */
+function renderHistory() {
+  const historyList = document.getElementById("historyList");
+  historyList.innerHTML = "";
+
+  buildings.forEach(building => {
+    const card = document.createElement("div");
+    card.className = "history-row";
+
+    const header = document.createElement("div");
+    header.className = "history-row-header";
+
+    const title = document.createElement("h3");
+    title.textContent = currentLanguage === "zh" ? building.nameZh : building.nameEn;
+
+    const button = document.createElement("button");
+    button.className = "history-detail-btn";
+    button.textContent = textFor("詳細說明 ＋", "Details ＋");
+
+    const detail = document.createElement("div");
+    detail.className = "history-detail";
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = currentLanguage === "zh" ? building.historyZh : building.historyEn;
+    detail.appendChild(paragraph);
+
+    button.onclick = () => {
+      const isOpen = detail.classList.toggle("open");
+      button.textContent = isOpen
+        ? textFor("收合說明 −", "Hide Details −")
+        : textFor("詳細說明 ＋", "Details ＋");
+    };
+
+    header.appendChild(title);
+    header.appendChild(button);
+    card.appendChild(header);
+    card.appendChild(detail);
+    historyList.appendChild(card);
+  });
+}
+
+function openHistoryFromPopup() {
+  closePopup();
+  const historyButton = document.querySelectorAll("nav button")[2];
+  showPage("historyPage", historyButton);
+}
+
+/* ==================================
+   10. Tour：固定七個景點順序
+================================== */
+function renderTour() {
+  const tourList = document.getElementById("tourList");
+  tourList.innerHTML = "";
+
+  buildings.forEach((building, index) => {
+    const card = document.createElement("div");
+    card.className = "info-card";
+
+    const title = document.createElement("h3");
+    title.textContent = (index + 1) + ". " +
+      (currentLanguage === "zh" ? building.nameZh : building.nameEn);
+
+    const button = document.createElement("button");
+    button.className = "action-btn";
+    button.textContent = textFor("查看景點", "View Location");
+
+    button.onclick = () => {
+      const mapButton = document.querySelectorAll("nav button")[0];
+      showPage("mapPage", mapButton);
+      openPopup(building.id);
+    };
+
+    card.appendChild(title);
+    card.appendChild(button);
+    tourList.appendChild(card);
+  });
+}
+
+/* ==================================
+   11. 啟動網站
+================================== */
+applyLanguage();
+renderMarkers();
+renderHistory();
+renderTour();
+</script>
+
+</body>
+</html>
