@@ -422,7 +422,7 @@ nav button.active {
       <div class="map-stage" id="mapStage">
 
         <img
-          src="images/campus-map.png"
+          src=imagePath("campus-map.png")
           class="map-image"
           id="mapImage"
           alt="中正大學校園地圖"
@@ -436,7 +436,7 @@ nav button.active {
         >
           <div>
             <p data-zh="校園地圖尚未載入" data-en="Campus map is not available yet">校園地圖尚未載入</p>
-            <small data-zh="請確認 images/campus-map.png 是否存在" data-en="Please check that images/campus-map.png exists">請確認 images/campus-map.png 是否存在</small>
+            <small data-zh="請確認 GitHub images 資料夾內有 campus-map.png，且上方 GitHub 設定正確" data-en="Check that campus-map.png exists in the GitHub images folder and the GitHub settings are correct">請確認 GitHub images 資料夾內有 campus-map.png，且上方 GitHub 設定正確</small>
           </div>
         </div>
 
@@ -593,6 +593,24 @@ function applyLanguage() {
    filmingLocations：劇中場景及照片
 ================================== */
 
+/* ==================================
+   GitHub 圖片設定
+   只需要修改下面三個值：
+   GITHUB_OWNER：GitHub 帳號名稱
+   GITHUB_REPO：Repository 名稱
+   GITHUB_BRANCH：存放圖片的分支，通常是 main
+   圖片請放在 Repository 根目錄的 images 資料夾。
+================================== */
+const GITHUB_OWNER = "Yunosh-13";
+const GITHUB_REPO = "CCU-Meteor-Garden-Attractions-Guide";
+const GITHUB_BRANCH = "main";
+
+const IMAGE_BASE = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/images/`;
+
+function imagePath(filename) {
+  return IMAGE_BASE + encodeURIComponent(filename).replace(/%2F/g, "/");
+}
+
 const buildings = [
   {
     id: "activity-center",
@@ -604,8 +622,8 @@ const buildings = [
         id: "activity-scene-1",
         nameZh: "活動中心場景一",
         nameEn: "Activity Center Scene 1",
-        dramaImage: "images/activity-drama-1.jpg",
-        realImage: "images/activity-real-1.jpg",
+        dramaImage: imagePath("activity-drama-1.jpg"),
+        realImage: imagePath("activity-real-1.jpg"),
         descriptionZh: "請填入活動中心第一個場景的中文介紹。",
         descriptionEn: "Please add the English introduction for the first Activity Center scene.",
         directionsZh: "請填入前往活動中心第一個取景位置的方式。",
@@ -615,8 +633,8 @@ const buildings = [
         id: "activity-scene-2",
         nameZh: "活動中心場景二",
         nameEn: "Activity Center Scene 2",
-        dramaImage: "images/activity-drama-2.jpg",
-        realImage: "images/activity-real-2.jpg",
+        dramaImage: imagePath("activity-drama-2.jpg"),
+        realImage: imagePath("activity-real-2.jpg"),
         descriptionZh: "請填入活動中心第二個場景的中文介紹。",
         descriptionEn: "Please add the English introduction for the second Activity Center scene.",
         directionsZh: "請填入前往活動中心第二個取景位置的方式。",
@@ -635,8 +653,8 @@ const buildings = [
     nameZh: "寧靜湖",
     nameEn: "Quiet Lake",
     x: 50, y: 55, // 暫定地圖位置，請依底圖調整
-    dramaImage: "images/quiet-lake-drama.jpg",
-    realImage: "images/quiet-lake-real.jpg",
+    dramaImage: imagePath("quiet-lake-drama.jpg"),
+    realImage: imagePath("quiet-lake-real.jpg"),
     filmingLocations: [],
     facilities: [],
     historyZh: "寧靜湖為校園景觀地點。此處可補充湖區的設置背景、景觀特色及周邊環境介紹。",
@@ -647,8 +665,8 @@ const buildings = [
     nameZh: "中央噴泉",
     nameEn: "Central Fountain",
     x: 60, y: 50, // 暫定地圖位置，請依底圖調整
-    dramaImage: "images/central-fountain-drama.jpg",
-    realImage: "images/central-fountain-real.jpg",
+    dramaImage: imagePath("central-fountain-drama.jpg"),
+    realImage: imagePath("central-fountain-real.jpg"),
     filmingLocations: [],
     facilities: [],
     historyZh: "此處可補充中央噴泉的設置背景、設計特色及其在校園中的位置與功能。",
@@ -664,8 +682,8 @@ const buildings = [
         id: "library-scene-1",
         nameZh: "置物櫃走廊",
         nameEn: "Locker Hallway",
-        dramaImage: "images/library-drama-1.jpg",
-        realImage: "images/library-real-1.jpg",
+        dramaImage: imagePath("library-drama-1.jpg"),
+        realImage: imagePath("library-real-1.jpg"),
         descriptionZh: "本場景為劇中極具代表性的校園角落。故事開端，杉菜與好友曾在此處閒聊；隨後，這裡更成為 F4 宣示權威的舞台——凡是被打開並貼上「紅字條」的置物櫃，便象徵該名學生已成為 F4 的警告對象。同時，男女主角杉菜與道明寺多場張力十足的爭執戲碼，也在此留下了令人難忘的經典畫面。",
         descriptionEn: "This hallway of lockers serves as one of the most iconic campus settings in Meteor Garden. Early in the series, Shan Cai is seen chatting casually here with her friends. Later, the space transforms into a stage for F4 to assert their dominance—any locker pried open and tagged with a \"red notice\" signified that the student had become F4’s latest target. This corridor also served as the backdrop for several intense, unforgettable confrontations between the leads, Shan Cai and Dao Ming Si.",
         directionsZh: "請填入從圖資大樓入口前往置物櫃走廊的方式。",
@@ -684,8 +702,8 @@ const buildings = [
     nameZh: "共同教室大樓",
     nameEn: "General Classroom Building",
     x: 60, y: 45, // 暫定地圖位置，請依底圖調整
-    dramaImage: "images/classroom-building-drama.jpg",
-    realImage: "images/classroom-building-real.jpg",
+    dramaImage: imagePath("classroom-building-drama.jpg"),
+    realImage: imagePath("classroom-building-real.jpg"),
     filmingLocations: [],
     facilities: [
       { icon: "🚻", nameZh: "廁所", nameEn: "Restroom" },
@@ -699,8 +717,8 @@ const buildings = [
     nameZh: "體育館外面",
     nameEn: "Outside the Gymnasium",
     x: 45, y: 45, // 暫定地圖位置，請依底圖調整
-    dramaImage: "images/gym-outside-drama.jpg",
-    realImage: "images/gym-outside-real.jpg",
+    dramaImage: imagePath("gym-outside-drama.jpg"),
+    realImage: imagePath("gym-outside-real.jpg"),
     filmingLocations: [],
     facilities: [],
     historyZh: "此處可補充體育館外部空間的景觀特色、周邊設施及體育館的用途。",
@@ -711,8 +729,8 @@ const buildings = [
     nameZh: "林蔭大道",
     nameEn: "Tree-Lined Avenue",
     x: 45, y: 70, // 暫定地圖位置，請依底圖調整
-    dramaImage: "images/tree-lined-avenue-drama.jpg",
-    realImage: "images/tree-lined-avenue-real.jpg",
+    dramaImage: imagePath("tree-lined-avenue-drama.jpg"),
+    realImage: imagePath("tree-lined-avenue-real.jpg"),
     filmingLocations: [],
     facilities: [],
     historyZh: "此處可補充林蔭大道的植栽特色、景觀規劃及其在校園動線中的角色。",
@@ -1052,6 +1070,7 @@ function renderTour() {
 /* ==================================
    11. 啟動網站
 ================================== */
+document.getElementById("mapImage").src = imagePath("campus-map.png");
 applyLanguage();
 renderMarkers();
 renderHistory();
