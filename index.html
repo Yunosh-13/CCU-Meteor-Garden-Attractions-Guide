@@ -219,12 +219,21 @@ header h1 {
   margin: 14px 0 10px;
 }
 
+#historyPopupContent {
+  padding: 28px 0;
+}
+
+#historyPopupContent .section-title {
+  margin-top: 0;
+}
+
 .history-popup-body {
   font-size: 14px;
   line-height: 1.75;
   color: #444;
   white-space: pre-line;
   margin-top: 12px;
+  margin-bottom: 0;
 }
 
 .scene-card {
@@ -309,7 +318,7 @@ header h1 {
 .facility-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 14px;
 }
 
@@ -494,7 +503,7 @@ nav button.active {
         <div class="map-placeholder" id="mapPlaceholder" style="display:none;">
           <div>
             <p data-zh="校園地圖尚未載入" data-en="Campus map is not available yet">校園地圖尚未載入</p>
-            <small data-zh="請確認 images/campus-map.png 是否存在" data-en="Please check that images/campus-map.png exists">請確認 images/campus-map.png 是否存在</small>
+            <small data-zh="images/campus-map.png" data-en="images/campus-map.png">images/campus-map.png</small>
           </div>
         </div>
 
@@ -687,20 +696,23 @@ const buildings = [
         descriptionEn: "The area around the Activity Center connects several classic Meteor Garden scenes filled with youthful tension and everyday warmth. Qinghe's first appearance—where he warmly greets Shan Cai—was filmed here, and F4, the symbol of Yingde University's prestige, also appeared together at this spot, standing side by side looking out toward Tranquil Lake in one of the series' signature campus moments. Beyond serving as a key venue for campus events, this space witnessed the deep bond forged between Qinghe and Shan Cai through adversity: after Qinghe was bullied here by people sent by Dao Ming Si, he and Shan Cai stood side by side and pushed back against the bullies without backing down. Outside of those storms, the two also sat together on the stone benches outside the Activity Center facing Tranquil Lake, gazing across the shimmering water while trading lunchboxes—capturing a pure, heartfelt friendship amid the pressures of an elite campus."
       }
     ],
-    facilities: [
+    facilityCarousel: [
       {
-        icon: "🚻",
-        nameZh: "廁所",
-        nameEn: "Restroom",
-        videoUrl: ""
+        image: "images/activity-toilet.jpg",
+        labelZh: "🚻 廁所",
+        labelEn: "🚻 Restroom",
+        hintFirstZh: "← 往左滑看販賣機",
+        hintFirstEn: "← Swipe left for vending machine",
+        labelSecondZh: "🥤 販賣機",
+        labelSecondEn: "🥤 Vending Machine",
+        hintSecondZh: "往右滑回廁所 →",
+        hintSecondEn: "Swipe right for restroom →"
       },
       {
-        icon: "🥤",
-        nameZh: "販賣機",
-        nameEn: "Vending Machine",
-        videoUrl: ""
+        image: "images/activity-vending.jpg"
       }
     ],
+    facilities: [],
     historyZh: "活動中心周邊串聯了《流星花園》中青和與杉菜相見、F4眺望寧靜湖及交換便當等經典場景。",
     historyEn: "The Activity Center area connects classic Meteor Garden scenes including Qinghe and Shan Cai's friendship, F4 looking toward Tranquil Lake, and lunchbox moments."
   },
@@ -822,48 +834,26 @@ const buildings = [
         videoUrl: "https://youtu.be/rfkBZkKRbOk?si=ZyIOnS6URh0QEjxT"
       },
       {
+        icon: "🚺",
+        nameZh: "女廁2",
+        nameEn: "Women's Restroom 2",
+        videoUrl: "https://youtu.be/n5s7SrA3ZPE?si=NLeHLuFd4CHt8NTA"
+      },
+      {
         icon: "💧",
         nameZh: "飲水機",
         nameEn: "Water Dispenser",
         videoUrl: "https://youtu.be/kQ5HMyG93Lg?si=pfSwKU0jUqrk2kL9"
       },
       {
-        icon: "🚺",
-        nameZh: "女廁 2",
-        nameEn: "Women's Restroom 2",
-        videoUrl: "https://youtu.be/n5s7SrA3ZPE?si=NLeHLuFd4CHt8NTA"
-      },
-      {
         icon: "💧",
-        nameZh: "飲水機 2",
+        nameZh: "飲水機2",
         nameEn: "Water Dispenser 2",
         videoUrl: "https://youtu.be/MUXwy38jB4o?si=MqF-E6zm9eRPpx7P"
       }
     ],
     historyZh: "共同教室大樓為劇中日常上課與重要衝突戲碼取景地點。",
     historyEn: "The Common Class Building hosts key classroom and dramatic confrontation scenes in Meteor Garden."
-  },
-  {
-    id: "gym-outside",
-    nameZh: "體育館外面",
-    nameEn: "Outside the Gymnasium",
-    isAttraction: true,
-    showInHistory: false,
-    x: 45, y: 45,
-    filmingLocations: [
-      {
-        id: "gym-scene-main",
-        nameZh: "體育館",
-        nameEn: "Gymnasium",
-        dramaImage: "images/gym-drama-1.jpg",
-        realImage: "images/gym-real-1.jpg",
-        descriptionZh: "體育館外牆鮮明搶眼的紅色建築量體，是《流星花園》塑造英德學園奢華氣派時最具辨識度的視覺地標。在第一集開頭，劇組便以這座醒目的紅色建築作為開場視角，鏡頭帶出兩名女配角在此高調炫耀優渥財力與身上奢華裝飾品的橋段，瞬間立下貴族校園講究排場與階級的基調；此後每當劇情由校外切換回校園時，體育館周邊也常作為率先映入眼簾的過場景色，為觀眾建立起鮮明而一致的空間印象。",
-        descriptionEn: "The striking red exterior of the Gymnasium is one of the most recognizable visual landmarks used in Meteor Garden to craft Yingde University's lavish grandeur. At the very start of Episode 1, the production opens on this bold red structure, cutting to two supporting female characters loudly flaunting their family wealth and extravagant accessories—instantly setting the tone for an elite campus obsessed with status and spectacle. Throughout the series, whenever the story transitions from off-campus back to school, the area around the Gymnasium frequently appears first as an establishing shot, anchoring viewers with a vivid and consistent sense of place."
-      }
-    ],
-    facilities: [],
-    historyZh: "體育館外部為劇中開場與校園轉場的重要視覺地標。",
-    historyEn: "The exterior of the Gymnasium serves as an iconic opening and establishing visual landmark in the series."
   },
   {
     id: "grand-auditorium",
@@ -886,6 +876,28 @@ const buildings = [
     facilities: [],
     historyZh: "大禮堂前廣場為劇中花澤類與道明寺首度正面衝突的重要場景。",
     historyEn: "The plaza in front of the Grand Auditorium is a pivotal scene where Hua Ze Lei and Dao Ming Si first clash head-on."
+  },
+  {
+    id: "gym-outside",
+    nameZh: "體育館外面",
+    nameEn: "Outside the Gymnasium",
+    isAttraction: true,
+    showInHistory: false,
+    x: 45, y: 45,
+    filmingLocations: [
+      {
+        id: "gym-scene-main",
+        nameZh: "體育館",
+        nameEn: "Gymnasium",
+        dramaImage: "images/gym-drama-1.jpg",
+        realImage: "images/gym-real-1.jpg",
+        descriptionZh: "體育館外牆鮮明搶眼的紅色建築量體，是《流星花園》塑造英德學園奢華氣派時最具辨識度的視覺地標。在第一集開頭，劇組便以這座醒目的紅色建築作為開場視角，鏡頭帶出兩名女配角在此高調炫耀優渥財力與身上奢華裝飾品的橋段，瞬間立下貴族校園講究排場與階級的基調；此後每當劇情由校外切換回校園時，體育館周邊也常作為率先映入眼簾的過場景色，為觀眾建立起鮮明而一致的空間印象。",
+        descriptionEn: "The striking red exterior of the Gymnasium is one of the most recognizable visual landmarks used in Meteor Garden to craft Yingde University's lavish grandeur. At the very start of Episode 1, the production opens on this bold red structure, cutting to two supporting female characters loudly flaunting their family wealth and extravagant accessories—instantly setting the tone for an elite campus obsessed with status and spectacle. Throughout the series, whenever the story transitions from off-campus back to school, the area around the Gymnasium frequently appears first as an establishing shot, anchoring viewers with a vivid and consistent sense of place."
+      }
+    ],
+    facilities: [],
+    historyZh: "體育館外部為劇中開場與校園轉場的重要視覺地標。",
+    historyEn: "The exterior of the Gymnasium serves as an iconic opening and establishing visual landmark in the series."
   },
   {
     id: "tree-lined-avenue",
@@ -1285,14 +1297,6 @@ function renderScenes(building) {
     const card = document.createElement("div");
     card.className = "scene-card";
     card.appendChild(createPhotoSlider(building.dramaImage, building.realImage));
-
-    const note = document.createElement("p");
-    note.className = "scene-description";
-    note.textContent = textFor(
-      "請將照片放入 CCU-Campus-Guide/images 資料夾，並使用對應檔名。",
-      "Place photos in the CCU-Campus-Guide/images folder using the matching filenames."
-    );
-    card.appendChild(note);
     sceneList.appendChild(card);
     return;
   }
@@ -1331,10 +1335,7 @@ function createPhoto(src, label) {
   img.onerror = function() {
     const placeholder = document.createElement("div");
     placeholder.className = "photo-placeholder";
-    placeholder.textContent = textFor(
-      label + "尚未加入（" + src + "）",
-      label + " not added yet (" + src + ")"
-    );
+    placeholder.textContent = src;
     this.replaceWith(placeholder);
   };
 
@@ -1348,6 +1349,59 @@ function renderFacilities(building) {
   const section = document.getElementById("facilitySection");
   const list = document.getElementById("facilityList");
   list.innerHTML = "";
+
+  if (building.facilityCarousel && building.facilityCarousel.length >= 2) {
+    const first = building.facilityCarousel[0];
+    const second = building.facilityCarousel[1];
+
+    section.style.display = "block";
+
+    const card = document.createElement("div");
+    card.className = "facility-card";
+
+    const carousel = document.createElement("div");
+    carousel.className = "photo-carousel";
+
+    const slide1 = document.createElement("div");
+    slide1.className = "photo-slide";
+    slide1.appendChild(createPhoto(first.image, textFor(first.labelZh, first.labelEn)));
+
+    const slide2 = document.createElement("div");
+    slide2.className = "photo-slide";
+    slide2.appendChild(createPhoto(second.image, textFor(second.labelSecondZh, second.labelSecondEn)));
+
+    carousel.appendChild(slide1);
+    carousel.appendChild(slide2);
+
+    const footer = document.createElement("div");
+    footer.className = "slide-footer";
+
+    const label = document.createElement("span");
+    label.textContent = textFor(first.labelZh, first.labelEn) + " (1/2)";
+
+    const hint = document.createElement("span");
+    hint.className = "slide-hint";
+    hint.textContent = textFor(first.hintFirstZh, first.hintFirstEn);
+
+    carousel.addEventListener("scroll", () => {
+      const isSecond = carousel.scrollLeft > carousel.clientWidth * 0.4;
+      if (isSecond) {
+        label.textContent = textFor(first.labelSecondZh, first.labelSecondEn) + " (2/2)";
+        hint.textContent = textFor(first.hintSecondZh, first.hintSecondEn);
+      } else {
+        label.textContent = textFor(first.labelZh, first.labelEn) + " (1/2)";
+        hint.textContent = textFor(first.hintFirstZh, first.hintFirstEn);
+      }
+    });
+
+    footer.appendChild(label);
+    footer.appendChild(hint);
+
+    card.appendChild(carousel);
+    card.appendChild(footer);
+    list.appendChild(card);
+    return;
+  }
 
   const facilities = building.facilities || [];
   if (facilities.length === 0) {
