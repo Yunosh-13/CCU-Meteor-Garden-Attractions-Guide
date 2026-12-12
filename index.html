@@ -192,6 +192,12 @@ header h1 {
   display: block;
 }
 
+#popupBackButton {
+  width: 100%;
+  top: -17px;
+  box-shadow: 0 -17px 0 #fff;
+}
+
 .popup-header {
   display: flex;
   justify-content: space-between;
@@ -429,6 +435,7 @@ header h1 {
 }
 
 .history-row-header {
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -572,6 +579,8 @@ nav button.active {
 
   <!-- 建築物 / 歷史 Popup -->
   <section class="popup" id="buildingPopup">
+    <button type="button" class="back-btn" id="popupBackButton" onclick="closePopup()" style="display:none;" data-zh="← 返回建築歷史" data-en="← Back to Building History">← 返回建築歷史</button>
+
     <div class="popup-header">
       <h2 id="popupBuildingName">寧靜湖</h2>
       <button class="close-btn" onclick="closePopup()">×</button>
@@ -656,7 +665,8 @@ function toggleLanguage() {
   if (window.currentBuildingId &&
       document.getElementById("buildingPopup").classList.contains("show")) {
     if (window.currentPopupMode === "history") {
-      openHistoryPopup(window.currentBuildingId);
+      const fromList = document.getElementById("popupBackButton").style.display !== "none";
+      (fromList ? openHistoryCard : openHistoryPopup)(window.currentBuildingId);
     } else {
       openPopup(window.currentBuildingId);
     }
@@ -1195,6 +1205,8 @@ function openPopup(buildingId) {
   document.getElementById("popupHistoryButton").style.display =
     historyLinks[buildingId] ? "" : "none";
 
+  document.getElementById("popupBackButton").style.display = "none";
+  document.querySelector("#buildingPopup .close-btn").style.display = "";
   const popup = document.getElementById("buildingPopup");
   popup.classList.add("show");
   popup.scrollTop = 0;
@@ -1215,6 +1227,8 @@ function openHistoryPopup(buildingId) {
   document.getElementById("historyPopupText").textContent =
     currentLanguage === "zh" ? building.historyZh : building.historyEn;
 
+  document.getElementById("popupBackButton").style.display = "none";
+  document.querySelector("#buildingPopup .close-btn").style.display = "";
   const popup = document.getElementById("buildingPopup");
   popup.classList.add("show");
   popup.scrollTop = 0;
@@ -1496,7 +1510,7 @@ function renderHistory() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "history-detail-btn";
-    button.textContent = textFor("詳細說明 ＋", "Details ＋");
+    button.textContent = textFor("詳細說明 ›", "Details ›");
 
     const detail = document.createElement("div");
     detail.className = "history-detail";
@@ -1505,12 +1519,7 @@ function renderHistory() {
     paragraph.textContent = currentLanguage === "zh" ? building.historyZh : building.historyEn;
     detail.appendChild(paragraph);
 
-    button.onclick = () => {
-      const isOpen = detail.classList.toggle("open");
-      button.textContent = isOpen
-        ? textFor("收合說明 −", "Hide Details −")
-        : textFor("詳細說明 ＋", "Details ＋");
-    };
+    header.onclick = () => openHistoryCard(building.id);
 
     header.appendChild(title);
     header.appendChild(button);
@@ -1530,12 +1539,10 @@ function showOnlyHistory() {
     const isTarget = card.id === "history-" + onlyHistoryId;
     card.style.display = !onlyHistoryId || isTarget ? "" : "none";
 
-    // 只看單一建築時不需要「收合說明」按鈕
+    // 只看單一建築時說明已直接顯示，不需要按鈕
     card.querySelector(".history-detail-btn").style.display = isTarget ? "none" : "";
 
-    if (isTarget && !card.querySelector(".history-detail").classList.contains("open")) {
-      card.querySelector(".history-detail-btn").click();
-    }
+    card.querySelector(".history-detail").classList.toggle("open", isTarget);
   });
 }
 
@@ -1554,6 +1561,14 @@ function backToAttraction() {
   renderMarkers();
   showPage("mapPage", document.querySelectorAll("nav button")[0]);
   openPopup(returnBuildingId);
+}
+
+// 從歷史清單點建築：跳出說明框，上方是「返回建築歷史」
+function openHistoryCard(buildingId) {
+  if (onlyHistoryId) return; // 單一建築畫面已直接顯示說明
+  openHistoryPopup(buildingId);
+  document.getElementById("popupBackButton").style.display = "";
+  document.querySelector("#buildingPopup .close-btn").style.display = "none";
 }
 
 function openHistoryFromPopup() {
