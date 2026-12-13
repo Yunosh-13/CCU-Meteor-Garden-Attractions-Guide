@@ -55,6 +55,14 @@ header h1 {
 
 .language-btn {
   flex-shrink: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: inherit;
+  font-size: 13px;
+  color: #333;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
   border: 1px solid #ddd;
   background: white;
   border-radius: 20px;
@@ -528,7 +536,14 @@ nav button.active {
 
   <header>
     <h1 data-zh="CCU 流星花園導覽" data-en="CCU Meteor Garden Attractions Guide">CCU 流星花園導覽</h1>
-    <button class="language-btn" id="languageButton" onclick="toggleLanguage()">EN</button>
+    <select class="language-btn" id="languageSelect" aria-label="Language" onchange="setLanguage(this.value)">
+      <option value="" selected disabled hidden>Language</option>
+      <option value="zh">中文</option>
+      <option value="en">English</option>
+      <option value="tl">Filipino</option>
+      <option value="th">ไทย</option>
+      <option value="fr">Français</option>
+    </select>
   </header>
 
   <!-- MAP -->
@@ -653,14 +668,347 @@ nav button.active {
 <script>
 /* ==================================
    1. 語言與地圖模式設定
-   zh = 中文；en = English
+   zh = 中文；en = English；tl = Filipino；th = ไทย；fr = Français
+   其他語言的翻譯以英文原文查表，查不到就顯示英文
    mapMode: "attractions" | "history"
 ================================== */
 let currentLanguage = "zh";
 let currentMapMode = "attractions";
 
+const translations = {
+ "tl": {
+  "CCU Meteor Garden Attractions Guide": "Gabay sa mga Pasyalan ng Meteor Garden sa CCU",
+  "📍 Attractions": "📍 Mga Pasyalan",
+  "🏛️ Building History": "🏛️ Kasaysayan ng Gusali",
+  "Campus map is not available yet": "Hindi pa available ang mapa ng kampus",
+  "🚶 Tour": "🚶 Paglilibot",
+  "Explore the campus attractions in the suggested order, or choose any stop you like.": "Libutin ang mga pasyalan sa kampus ayon sa iminungkahing pagkakasunod, o pumili ng kahit anong lugar.",
+  "← Back to Attraction": "← Bumalik sa Pasyalan",
+  "🏛️ History": "🏛️ Kasaysayan",
+  "☰ More": "☰ Iba Pa",
+  "ℹ️ About": "ℹ️ Tungkol sa Site",
+  "Our purpose: to help visitors drawn here by Meteor Garden easily find the filming locations, as well as restrooms, water dispensers, and more.": "Layunin namin: tulungan ang mga bisitang dumayo dahil sa Meteor Garden na madaling mahanap ang mga lokasyon ng shooting, pati ang mga palikuran, inuman ng tubig, at iba pa.",
+  "📖 How to Use": "📖 Paano Gamitin",
+  "Double-tap or pinch the map to zoom in or out, then swipe to move around. Tap a map marker to view drama stills, current photos, and nearby facilities, or switch to Building History markers to read about campus buildings.": "I-double tap o i-pinch ang mapa para mag-zoom in o out, saka mag-swipe para gumalaw. I-tap ang marker sa mapa para makita ang mga eksena sa drama, kasalukuyang larawan, at mga pasilidad sa malapit, o lumipat sa Kasaysayan ng Gusali para basahin ang tungkol sa mga gusali sa kampus.",
+  "🎓 Campus Information": "🎓 Impormasyon ng Kampus",
+  "Helpful notes for visitors exploring the campus, including observing traffic rules and keeping the campus clean.": "Mga paalala para sa mga bumibisita sa kampus, gaya ng pagsunod sa mga patakaran sa trapiko at pagpapanatiling malinis ng kampus.",
+  "📷 Credits": "📷 Mga Pinagkunan",
+  "Drama still source: Meteor Garden Season 1 YouTube playlist": "Pinagkunan ng mga eksena sa drama: YouTube playlist ng Meteor Garden Season 1",
+  "← Back to Building History": "← Bumalik sa Kasaysayan ng Gusali",
+  "Map": "Mapa",
+  "Tour": "Libot",
+  "History": "Kasaysayan",
+  "More": "Iba Pa",
+  "🎬 Filming Locations": "🎬 Mga Lokasyon ng Shooting",
+  "🚻 Nearby Facilities": "🚻 Mga Pasilidad sa Malapit",
+  "View Building History": "Tingnan ang Kasaysayan ng Gusali",
+  "National Chung Cheng University campus map": "Mapa ng kampus ng National Chung Cheng University",
+  "🏛️ Building History & Overview": "🏛️ Kasaysayan at Paglalarawan ng Gusali",
+  "Activity Center": "Activity Center",
+  "The area around the Activity Center connects several classic Meteor Garden scenes filled with youthful tension and everyday warmth. Qinghe's first appearance—where he warmly greets Shan Cai—was filmed here, and F4, the symbol of Yingde University's prestige, also appeared together at this spot, standing side by side looking out toward Tranquil Lake in one of the series' signature campus moments. Beyond serving as a key venue for campus events, this space witnessed the deep bond forged between Qinghe and Shan Cai through adversity: after Qinghe was bullied here by people sent by Dao Ming Si, he and Shan Cai stood side by side and pushed back against the bullies without backing down. Outside of those storms, the two also sat together on the stone benches outside the Activity Center facing Tranquil Lake, gazing across the shimmering water while trading lunchboxes—capturing a pure, heartfelt friendship amid the pressures of an elite campus.": "Pinag-uugnay ng paligid ng Activity Center ang ilang klasikong eksena ng Meteor Garden na puno ng sigla ng kabataan at init ng araw-araw na buhay. Dito kinunan ang unang paglabas ni Qinghe, kung saan masaya niyang binati si Shan Cai. Dito rin magkakasamang lumitaw ang F4, sagisag ng karangyaan ng Yingde University, na magkakatabing nakatanaw sa Tranquil Lake. Bukod sa pagiging mahalagang lugar ng mga aktibidad sa kampus, nasaksihan ng lugar na ito ang matibay na samahan nina Qinghe at Shan Cai: matapos apihin dito si Qinghe ng mga tauhan ni Dao Ming Si, magkasama silang lumaban nang hindi umaatras. Sa mga tahimik na sandali, naupo rin ang dalawa sa mga batong upuan sa labas na nakaharap sa lawa at nagpalitan ng baon, larawan ng dalisay na pagkakaibigan.",
+  "🚻 Restroom": "🚻 Palikuran",
+  "← Swipe left for vending machine": "← Mag-swipe pakaliwa para sa vending machine",
+  "🥤 Vending Machine": "🥤 Vending Machine",
+  "Swipe right for restroom →": "Mag-swipe pakanan para sa palikuran →",
+  "The Activity Center area connects classic Meteor Garden scenes including Qinghe and Shan Cai's friendship, F4 looking toward Tranquil Lake, and lunchbox moments.": "Pinag-uugnay ng Activity Center ang mga klasikong eksena gaya ng pagkakaibigan nina Qinghe at Shan Cai, pagtanaw ng F4 sa Tranquil Lake, at mga sandali ng baon.",
+  "Quiet Lake": "Tranquil Lake",
+  "Quiet Lake is a campus scenic spot.": "Ang Tranquil Lake ay isang magandang tanawin sa kampus.",
+  "Central Fountain": "Central Fountain",
+  "The expansive Central Fountain is not only the campus's most iconic landmark, but also a thread connecting the most moving memories of youth across both seasons of Meteor Garden. In Season 1, F4's classic walk on their way to the Activity Center passed right through here, creating a signature shot that captured their commanding presence. By Episode 1 of Meteor Garden II, the grand setting for the characters' graduation ceremony was likewise held around the Central Fountain. From everyday walks side by side across campus to the graduation moment marking the close of their youth, the fountain quietly witnessed their laughter, tears, and growth—carrying a wealth of campus memories.": "Ang malawak na Central Fountain ay hindi lang pinakakilalang palatandaan ng kampus, kundi tulay din ng mga pinakanakaaantig na alaala ng kabataan sa dalawang season ng Meteor Garden. Sa Season 1, dumaan dito ang klasikong paglalakad ng F4 patungong Activity Center, isang eksenang nagpakita ng kanilang dating. Sa Episode 1 ng Meteor Garden II, ginanap din sa paligid ng fountain ang engrandeng seremonya ng pagtatapos. Mula sa araw-araw na paglalakad nang magkakasama hanggang sa araw ng pagtatapos, tahimik na nasaksihan ng fountain ang kanilang tawanan, luha, at paglaki.",
+  "The Central Fountain is a landmark at the center of campus.": "Ang Central Fountain ay palatandaan sa gitna ng kampus.",
+  "Library and Information Building": "Gusali ng Aklatan at Impormasyon",
+  "Library and Information Building Basement Lockers": "Mga Locker sa Basement ng Aklatan",
+  "Located in the basement of the Library and Information Building, the locker area is an iconic setting that opens campus life in Episode 1 of Meteor Garden. The classic opening scene where Shan Cai grabs her books and chats about everyday campus life with her friend was filmed here. Yet this seemingly ordinary row of lockers also serves as the most feared symbol of power at Yingde University: any student targeted by F4 finds a \"red card\" inside their locker signaling the start of a nightmare. Qinghe received one here right after enrolling and was immediately bullied relentlessly by Dao Ming Si's lackeys. Tucked away in the basement, this space captures the sharp dramatic contrast between ordinary youth and class-driven bullying throughout the series.": "Nasa basement ng Gusali ng Aklatan ang mga locker, isang kilalang lugar na nagbukas sa buhay-kampus sa Episode 1 ng Meteor Garden. Dito kinunan ang klasikong pambungad na eksena kung saan kumukuha ng libro si Shan Cai habang nakikipagkuwentuhan sa kaibigan. Ngunit ang tila karaniwang hanay ng locker ay siya ring pinakakinatatakutang sagisag ng kapangyarihan sa Yingde University: ang estudyanteng tinarget ng F4 ay makakakita ng \"red card\" sa locker, hudyat ng simula ng bangungot. Nakatanggap dito si Qinghe pagkaenrol pa lang at agad siyang pinahirapan ng mga alipores ni Dao Ming Si. Ipinakikita ng lugar na ito ang matinding kaibahan ng simpleng kabataan at ng pang-aapi batay sa antas ng lipunan.",
+  "Library and Information Building Basement Pantry": "Pantry sa Basement ng Aklatan",
+  "Located on campus, this pantry serves as F4's go-to spot for casual meals and hangouts in Meteor Garden, and also witnesses a pivotal emotional turning point in the series. When senior Jing Tengtang returned to campus, she gathered here with F4 to share a meal and catch up. During the meal, she formally introduced the son of the dean of Yanshi College to F4 and brought him into the conversation; what looked like a relaxed chat quietly shifted the delicate dynamics among everyone at the table. Reserved and quiet by nature, Hua Ze Lei was deeply stirred by the exchange and underwent a profound change of heart, shaping the emotional trajectory and plot that followed and turning this compact space into a vital stage for the characters' evolving relationships.": "Ang pantry na ito sa kampus ang paboritong tambayan at kainan ng F4 sa Meteor Garden, at dito rin naganap ang isang mahalagang pagbabago sa damdamin. Nang bumalik sa kampus ang senior na si Jing Tengtang, dito siya nakisalo at nakipagkuwentuhan sa F4. Habang kumakain, pormal niyang ipinakilala sa F4 ang anak ng dekano ng Yanshi College at isinali ito sa usapan; ang tila magaan na kuwentuhan ay tahimik na nagpabago sa ugnayan ng mga nasa mesa. Lubos na naapektuhan ang tahimik na si Hua Ze Lei at nagbago ang kanyang loob, na humubog sa sumunod na takbo ng damdamin at kuwento.",
+  "Lockers": "Mga Locker",
+  "Vending Machine & Water Dispenser": "Vending Machine at Inuman ng Tubig",
+  "Restroom": "Palikuran",
+  "Co-designed by Pan Shii and Wang Chiu-Hwa, the Library and Information Building is a core landmark of CCU.": "Magkatuwang na idinisenyo nina Pan Shii at Wang Chiu-Hwa, ang Gusali ng Aklatan ay pangunahing palatandaan ng CCU.",
+  "General Classroom Building": "Gusali ng mga Silid-aralan",
+  "Common Class Building": "Gusali ng mga Silid-aralan",
+  "As the main setting for everyday classes in Meteor Garden, the Common Class Building not only captures the academic atmosphere of Yingde University, but also holds several pivotal scenes that shift the story forward. Quiet and melancholic Hua Ze Lei once played the violin here, receiving news of his senior's upcoming return amid the lingering melody before running into Shan Cai by chance—sparking a subtle, warm connection between the two. At the same time, this scholarly building witnessed one of the series' most explosive confrontations: pushed past her limit by bullying from Dao Ming Si and his crowd, Shan Cai delivered a resounding slap across Dao Ming Si's face in front of everyone, embodying her fearless \"weed spirit\" in one of Meteor Garden's most unforgettable moments.": "Bilang pangunahing lugar ng klase sa Meteor Garden, hindi lang ipinakikita ng gusaling ito ang akademikong himig ng Yingde University, kundi dito rin naganap ang ilang mahahalagang eksena. Minsang tumugtog ng biyolin dito ang tahimik at malungkuting si Hua Ze Lei; habang tumutugtog, nabalitaan niya ang pagbabalik ng kanyang senior, saka niya nakasalubong si Shan Cai at nagsimula ang banayad na ugnayan nila. Dito rin nangyari ang isa sa pinakamatinding komprontasyon: sagad na sa pang-aapi ni Dao Ming Si at ng kanyang barkada, sinampal siya ni Shan Cai sa harap ng lahat, patunay ng kanyang matatag na \"diwang damo\".",
+  "Men's Restroom": "Palikuran ng Lalaki",
+  "Women's Restroom": "Palikuran ng Babae",
+  "Women's Restroom 2": "Palikuran ng Babae 2",
+  "Water Dispenser": "Inuman ng Tubig",
+  "Water Dispenser 2": "Inuman ng Tubig 2",
+  "The Common Class Building hosts key classroom and dramatic confrontation scenes in Meteor Garden.": "Sa Gusali ng mga Silid-aralan kinunan ang mahahalagang eksena sa klase at komprontasyon ng Meteor Garden.",
+  "Grand Auditorium": "Malaking Awditoryum",
+  "The open plaza in front of the Grand Auditorium witnessed the pivotal confrontation where relationships in Meteor Garden fractured head-on for the first time. After senior Jing Tengtang returned to campus, F4 walked her around the grounds and crossed paths right here with Qinghe and Shan Cai, who were in the middle of being bullied. Confronted with the escalating harassment, the usually calm and reserved Hua Ze Lei broke his silence to step in and stop the bullies, sparking his very first direct clash with Dao Ming Si. Even in front of Jing Tengtang, he stood up for Qinghe and Shan Cai without hesitation, turning this stately campus landmark into a defining stage for both the rift in F4's friendship and a major emotional turning point.": "Nasaksihan ng malawak na plasa sa harap ng Malaking Awditoryum ang komprontasyong unang hayagang sumira sa mga ugnayan sa Meteor Garden. Pagbalik ni Jing Tengtang sa kampus, inilibot siya ng F4 at dito nila nakasalubong sina Qinghe at Shan Cai na noon ay inaapi. Sa harap ng lumalalang pang-aapi, binasag ng karaniwang tahimik na si Hua Ze Lei ang kanyang pananahimik upang pigilan ang mga nang-aapi, at dito sila unang tuwirang nagbanggaan ni Dao Ming Si. Kahit nasa harap ni Jing Tengtang, walang atubili niyang ipinagtanggol sina Qinghe at Shan Cai, kaya naging mahalagang lugar ito ng lamat sa F4 at ng malaking pagbabago sa damdamin.",
+  "The plaza in front of the Grand Auditorium is a pivotal scene where Hua Ze Lei and Dao Ming Si first clash head-on.": "Sa plasa sa harap ng Malaking Awditoryum unang tuwirang nagbanggaan sina Hua Ze Lei at Dao Ming Si.",
+  "Outside the Gymnasium": "Sa Labas ng Gymnasium",
+  "Gymnasium": "Gymnasium",
+  "The striking red exterior of the Gymnasium is one of the most recognizable visual landmarks used in Meteor Garden to craft Yingde University's lavish grandeur. At the very start of Episode 1, the production opens on this bold red structure, cutting to two supporting female characters loudly flaunting their family wealth and extravagant accessories—instantly setting the tone for an elite campus obsessed with status and spectacle. Throughout the series, whenever the story transitions from off-campus back to school, the area around the Gymnasium frequently appears first as an establishing shot, anchoring viewers with a vivid and consistent sense of place.": "Ang matingkad na pulang panlabas ng Gymnasium ay isa sa pinakakilalang palatandaang ginamit sa Meteor Garden upang ipakita ang karangyaan ng Yingde University. Sa simula ng Episode 1, bumungad ang pulang gusaling ito, kasunod ang dalawang pansuportang babaeng tauhan na lantarang ipinagyayabang ang yaman at mamahaling alahas, na agad nagtakda ng himig ng isang paaralang nahuhumaling sa estado. Sa buong serye, tuwing babalik ang kuwento sa paaralan, madalas na unang ipinakikita ang paligid ng Gymnasium, kaya malinaw at pare-pareho ang dating ng lugar sa manonood.",
+  "The exterior of the Gymnasium serves as an iconic opening and establishing visual landmark in the series.": "Ang panlabas ng Gymnasium ay kilalang palatandaan sa pagbubukas at paglipat ng mga eksena sa serye.",
+  "Tree-Lined Avenue": "Daang may Lilim ng mga Puno",
+  "Tree-Lined Avenue (Xiude Road)": "Daang may Lilim ng mga Puno (Xiude Road)",
+  "The Tree-Lined Avenue runs along Xiude Road on campus, the route Shan Cai takes to school by bicycle or on foot in Meteor Garden. Rows of trees line both sides, and sunlight filtering through the leaves adds a fresh, youthful feel to these everyday scenes. In contrast to the grandeur of Yingde University, this leafy road reflects Shan Cai's ordinary yet resilient life. Take a stroll along this road to experience the atmosphere of the series.": "Matatagpuan ang daang ito sa Xiude Road sa loob ng kampus, ang rutang dinaraanan ni Shan Cai papasok sa paaralan, nakabisikleta o naglalakad, sa Meteor Garden. May hanay ng mga puno sa magkabilang gilid, at ang sikat ng araw na lumulusot sa mga dahon ay nagdaragdag ng sariwang damdamin ng kabataan. Kabaligtaran ng karangyaan ng Yingde University, sinasalamin ng madahong daang ito ang simple ngunit matatag na buhay ni Shan Cai. Maglakad dito para maramdaman ang himig ng serye.",
+  "Tree-Lined Avenue is a scenic pedestrian walkway across campus.": "Ang daang ito ay magandang lakaran sa loob ng kampus.",
+  "Outdoor Swimming Pool": "Panlabas na Swimming Pool",
+  "Undergraduate Student Dormitory": "Dormitoryo ng mga Undergraduate",
+  "College of Humanities": "Kolehiyo ng Humanidades",
+  "College of Social Sciences": "Kolehiyo ng Agham Panlipunan",
+  "College of Science": "Kolehiyo ng Agham",
+  "Faculty Housing": "Pabahay ng mga Guro",
+  "College of Management": "Kolehiyo ng Pamamahala",
+  "Track and Field Stadium": "Track and Field at Entablado",
+  "Outdoor Sports Courts": "Mga Panlabas na Court",
+  "Tennis Courts": "Tennis Court",
+  "Volleyball Courts": "Volleyball Court",
+  "Basketball Courts": "Basketball Court",
+  "Golf Course": "Golf Course",
+  "Kickball Field": "Kickball Field",
+  "Baseball Field": "Baseball Field",
+  "Landscape Garden": "Hardin ng Tanawin",
+  "College of Law": "Kolehiyo ng Batas",
+  "College of Education Building I": "Kolehiyo ng Edukasyon, Gusali I",
+  "College of Education Building II": "Kolehiyo ng Edukasyon, Gusali II",
+  "Zhiyuan Building": "Gusaling Zhiyuan",
+  "Student Activity Center": "Student Activity Center",
+  "Administration Building": "Gusaling Administratibo",
+  "A detailed history of the Administration Building is coming soon.": "Malapit nang idagdag ang detalyadong kasaysayan ng Gusaling Administratibo.",
+  "View": "Tingnan",
+  "Next stop: ": "Susunod na lugar: ",
+  "Tour complete. Back to: ": "Tapos na ang libot. Bumalik sa: ",
+  "Skip next, go to: ": "Laktawan, pumunta sa: ",
+  "Drama Still": "Eksena sa Drama",
+  "Current Photo": "Kasalukuyang Larawan",
+  "🎬 Drama Still (1/2)": "🎬 Eksena sa Drama (1/2)",
+  "← Swipe left for current photo": "← Mag-swipe pakaliwa para sa kasalukuyang larawan",
+  "📷 Current Photo (2/2)": "📷 Kasalukuyang Larawan (2/2)",
+  "Swipe right for drama still →": "Mag-swipe pakanan para sa eksena →",
+  "Details ›": "Detalye ›",
+  "View Location": "Tingnan ang Lugar"
+ },
+ "th": {
+  "CCU Meteor Garden Attractions Guide": "ไกด์เที่ยวรักใสใสหัวใจสี่ดวง CCU",
+  "📍 Attractions": "📍 สถานที่ท่องเที่ยว",
+  "🏛️ Building History": "🏛️ ประวัติอาคาร",
+  "Campus map is not available yet": "ยังไม่มีแผนที่มหาวิทยาลัย",
+  "🚶 Tour": "🚶 เส้นทางเที่ยวชม",
+  "Explore the campus attractions in the suggested order, or choose any stop you like.": "เที่ยวชมจุดต่าง ๆ ในมหาวิทยาลัยตามลำดับที่แนะนำ หรือเลือกจุดที่คุณอยากไปได้ตามใจ",
+  "← Back to Attraction": "← กลับไปยังสถานที่",
+  "🏛️ History": "🏛️ ประวัติ",
+  "☰ More": "☰ เพิ่มเติม",
+  "ℹ️ About": "ℹ️ เกี่ยวกับเว็บไซต์",
+  "Our purpose: to help visitors drawn here by Meteor Garden easily find the filming locations, as well as restrooms, water dispensers, and more.": "จุดประสงค์ของเรา: ช่วยให้ผู้ที่มาตามรอยรักใสใสหัวใจสี่ดวงหาจุดถ่ายทำได้ง่าย รวมถึงห้องน้ำ ตู้น้ำดื่ม และอื่น ๆ",
+  "📖 How to Use": "📖 วิธีใช้งาน",
+  "Double-tap or pinch the map to zoom in or out, then swipe to move around. Tap a map marker to view drama stills, current photos, and nearby facilities, or switch to Building History markers to read about campus buildings.": "แตะสองครั้งหรือใช้สองนิ้วกางหรือหุบเพื่อซูมแผนที่ แล้วเลื่อนเพื่อดูส่วนต่าง ๆ แตะหมุดบนแผนที่เพื่อดูภาพจากละคร ภาพปัจจุบัน และสิ่งอำนวยความสะดวกใกล้เคียง หรือสลับไปที่ประวัติอาคารเพื่ออ่านเรื่องราวของอาคารในมหาวิทยาลัย",
+  "🎓 Campus Information": "🎓 ข้อมูลมหาวิทยาลัย",
+  "Helpful notes for visitors exploring the campus, including observing traffic rules and keeping the campus clean.": "ข้อควรทราบสำหรับผู้เข้าชม เช่น การปฏิบัติตามกฎจราจรและการรักษาความสะอาดภายในมหาวิทยาลัย",
+  "📷 Credits": "📷 แหล่งที่มา",
+  "Drama still source: Meteor Garden Season 1 YouTube playlist": "ที่มาของภาพจากละคร: เพลย์ลิสต์ YouTube รักใสใสหัวใจสี่ดวง ภาค 1",
+  "← Back to Building History": "← กลับไปยังประวัติอาคาร",
+  "Map": "แผนที่",
+  "Tour": "เที่ยวชม",
+  "History": "ประวัติ",
+  "More": "เพิ่มเติม",
+  "🎬 Filming Locations": "🎬 จุดถ่ายทำ",
+  "🚻 Nearby Facilities": "🚻 สิ่งอำนวยความสะดวกใกล้เคียง",
+  "View Building History": "ดูประวัติอาคาร",
+  "National Chung Cheng University campus map": "แผนที่มหาวิทยาลัยแห่งชาติจงเจิ้ง",
+  "🏛️ Building History & Overview": "🏛️ ประวัติและข้อมูลอาคาร",
+  "Activity Center": "ศูนย์กิจกรรม",
+  "The area around the Activity Center connects several classic Meteor Garden scenes filled with youthful tension and everyday warmth. Qinghe's first appearance—where he warmly greets Shan Cai—was filmed here, and F4, the symbol of Yingde University's prestige, also appeared together at this spot, standing side by side looking out toward Tranquil Lake in one of the series' signature campus moments. Beyond serving as a key venue for campus events, this space witnessed the deep bond forged between Qinghe and Shan Cai through adversity: after Qinghe was bullied here by people sent by Dao Ming Si, he and Shan Cai stood side by side and pushed back against the bullies without backing down. Outside of those storms, the two also sat together on the stone benches outside the Activity Center facing Tranquil Lake, gazing across the shimmering water while trading lunchboxes—capturing a pure, heartfelt friendship amid the pressures of an elite campus.": "บริเวณรอบศูนย์กิจกรรมเชื่อมโยงฉากคลาสสิกหลายฉากของรักใสใสหัวใจสี่ดวง ที่เต็มไปด้วยพลังวัยรุ่นและความอบอุ่นในชีวิตประจำวัน ฉากเปิดตัวของชิงเหอที่ทักทายซานไช่อย่างอบอุ่นถ่ายทำที่นี่ และ F4 สัญลักษณ์แห่งความหรูหราของมหาวิทยาลัยอิงเต๋อก็เคยปรากฏตัวพร้อมกัน ยืนเคียงกันมองออกไปยังทะเลสาบหนิงจิ้ง นอกจากเป็นสถานที่จัดกิจกรรมสำคัญแล้ว ที่นี่ยังเป็นพยานมิตรภาพอันลึกซึ้งของชิงเหอกับซานไช่ หลังจากชิงเหอถูกคนของเต้าหมิงซื่อกลั่นแกล้งที่นี่ ทั้งสองยืนหยัดเคียงข้างกันสู้กลับโดยไม่ถอย ในยามสงบ ทั้งคู่ยังนั่งบนม้านั่งหินหน้าศูนย์กิจกรรมที่หันสู่ทะเลสาบ แลกข้าวกล่องกันกิน สะท้อนมิตรภาพอันบริสุทธิ์ในรั้วมหาวิทยาลัย",
+  "🚻 Restroom": "🚻 ห้องน้ำ",
+  "← Swipe left for vending machine": "← ปัดซ้ายเพื่อดูตู้จำหน่ายสินค้า",
+  "🥤 Vending Machine": "🥤 ตู้จำหน่ายสินค้า",
+  "Swipe right for restroom →": "ปัดขวาเพื่อกลับไปดูห้องน้ำ →",
+  "The Activity Center area connects classic Meteor Garden scenes including Qinghe and Shan Cai's friendship, F4 looking toward Tranquil Lake, and lunchbox moments.": "บริเวณศูนย์กิจกรรมเชื่อมโยงฉากคลาสสิก ทั้งมิตรภาพของชิงเหอกับซานไช่ ฉาก F4 มองทะเลสาบ และช่วงเวลากินข้าวกล่อง",
+  "Quiet Lake": "ทะเลสาบหนิงจิ้ง",
+  "Quiet Lake is a campus scenic spot.": "ทะเลสาบหนิงจิ้งเป็นจุดชมวิวในมหาวิทยาลัย",
+  "Central Fountain": "น้ำพุกลาง",
+  "The expansive Central Fountain is not only the campus's most iconic landmark, but also a thread connecting the most moving memories of youth across both seasons of Meteor Garden. In Season 1, F4's classic walk on their way to the Activity Center passed right through here, creating a signature shot that captured their commanding presence. By Episode 1 of Meteor Garden II, the grand setting for the characters' graduation ceremony was likewise held around the Central Fountain. From everyday walks side by side across campus to the graduation moment marking the close of their youth, the fountain quietly witnessed their laughter, tears, and growth—carrying a wealth of campus memories.": "น้ำพุกลางอันกว้างขวางไม่เพียงเป็นแลนด์มาร์กที่โดดเด่นที่สุดของมหาวิทยาลัย แต่ยังเชื่อมความทรงจำวัยเยาว์ที่ซาบซึ้งที่สุดของทั้งสองภาค ในภาค 1 ฉากคลาสสิกที่ F4 เดินไปยังศูนย์กิจกรรมผ่านจุดนี้ กลายเป็นภาพที่แสดงออร่าของตัวละครอย่างชัดเจน และในตอนแรกของภาค 2 พิธีสำเร็จการศึกษาอันยิ่งใหญ่ก็จัดรอบน้ำพุกลางเช่นกัน จากทิวทัศน์ที่เดินเคียงกันทุกวันจนถึงวันจบการศึกษา น้ำพุแห่งนี้เฝ้ามองเสียงหัวเราะ น้ำตา และการเติบโตของพวกเขาอย่างเงียบ ๆ",
+  "The Central Fountain is a landmark at the center of campus.": "น้ำพุกลางเป็นแลนด์มาร์กใจกลางมหาวิทยาลัย",
+  "Library and Information Building": "อาคารห้องสมุดและสารสนเทศ",
+  "Library and Information Building Basement Lockers": "ตู้ล็อกเกอร์ชั้นใต้ดินห้องสมุด",
+  "Located in the basement of the Library and Information Building, the locker area is an iconic setting that opens campus life in Episode 1 of Meteor Garden. The classic opening scene where Shan Cai grabs her books and chats about everyday campus life with her friend was filmed here. Yet this seemingly ordinary row of lockers also serves as the most feared symbol of power at Yingde University: any student targeted by F4 finds a \"red card\" inside their locker signaling the start of a nightmare. Qinghe received one here right after enrolling and was immediately bullied relentlessly by Dao Ming Si's lackeys. Tucked away in the basement, this space captures the sharp dramatic contrast between ordinary youth and class-driven bullying throughout the series.": "โซนตู้ล็อกเกอร์ชั้นใต้ดินของอาคารห้องสมุดเป็นฉากสำคัญที่เปิดชีวิตในรั้วมหาวิทยาลัยในตอนแรกของรักใสใสหัวใจสี่ดวง ฉากเปิดเรื่องที่ซานไช่หยิบหนังสือและคุยเรื่องชีวิตประจำวันกับเพื่อนถ่ายทำที่นี่ แต่ตู้ล็อกเกอร์ธรรมดา ๆ แถวนี้ก็เป็นสัญลักษณ์อำนาจที่น่ากลัวที่สุดของอิงเต๋อ นักศึกษาที่ถูก F4 หมายหัวจะพบ \"ใบแดง\" ในตู้ เป็นสัญญาณเริ่มต้นฝันร้าย ชิงเหอได้รับใบแดงที่นี่ทันทีหลังเข้าเรียน และถูกลูกน้องของเต้าหมิงซื่อรังแกอย่างหนัก พื้นที่ชั้นใต้ดินแห่งนี้สะท้อนความขัดแย้งระหว่างวัยเรียนธรรมดากับการรังแกทางชนชั้นอย่างชัดเจน",
+  "Library and Information Building Basement Pantry": "ห้องรับประทานอาหารชั้นใต้ดินห้องสมุด",
+  "Located on campus, this pantry serves as F4's go-to spot for casual meals and hangouts in Meteor Garden, and also witnesses a pivotal emotional turning point in the series. When senior Jing Tengtang returned to campus, she gathered here with F4 to share a meal and catch up. During the meal, she formally introduced the son of the dean of Yanshi College to F4 and brought him into the conversation; what looked like a relaxed chat quietly shifted the delicate dynamics among everyone at the table. Reserved and quiet by nature, Hua Ze Lei was deeply stirred by the exchange and underwent a profound change of heart, shaping the emotional trajectory and plot that followed and turning this compact space into a vital stage for the characters' evolving relationships.": "ห้องรับประทานอาหารในมหาวิทยาลัยแห่งนี้เป็นมุมพักผ่อนประจำของ F4 และเป็นจุดเปลี่ยนทางความรู้สึกครั้งสำคัญของเรื่อง เมื่อรุ่นพี่เถิงถังจิ้งกลับมาที่มหาวิทยาลัย เธอมารับประทานอาหารและพูดคุยกับ F4 ที่นี่ ระหว่างมื้อ เธอแนะนำลูกชายคณบดีของวิทยาลัยเยี่ยนซื่อให้ F4 รู้จักอย่างเป็นทางการและชวนเข้าร่วมวงสนทนา บทสนทนาที่ดูสบาย ๆ กลับเปลี่ยนความสัมพันธ์บนโต๊ะอย่างเงียบ ๆ ฮวาเจ๋อเล่ยผู้เงียบขรึมสะเทือนใจอย่างมากและเปลี่ยนความคิดครั้งใหญ่ ส่งผลต่อความรู้สึกและเนื้อเรื่องในเวลาต่อมา",
+  "Lockers": "ตู้ล็อกเกอร์",
+  "Vending Machine & Water Dispenser": "ตู้จำหน่ายสินค้าและตู้น้ำดื่ม",
+  "Restroom": "ห้องน้ำ",
+  "Co-designed by Pan Shii and Wang Chiu-Hwa, the Library and Information Building is a core landmark of CCU.": "อาคารห้องสมุดออกแบบร่วมกันโดย Pan Shii และ Wang Chiu-Hwa เป็นแลนด์มาร์กสำคัญของ CCU",
+  "General Classroom Building": "อาคารเรียนรวม",
+  "Common Class Building": "อาคารเรียนรวม",
+  "As the main setting for everyday classes in Meteor Garden, the Common Class Building not only captures the academic atmosphere of Yingde University, but also holds several pivotal scenes that shift the story forward. Quiet and melancholic Hua Ze Lei once played the violin here, receiving news of his senior's upcoming return amid the lingering melody before running into Shan Cai by chance—sparking a subtle, warm connection between the two. At the same time, this scholarly building witnessed one of the series' most explosive confrontations: pushed past her limit by bullying from Dao Ming Si and his crowd, Shan Cai delivered a resounding slap across Dao Ming Si's face in front of everyone, embodying her fearless \"weed spirit\" in one of Meteor Garden's most unforgettable moments.": "อาคารเรียนรวมเป็นสถานที่เรียนหลักของตัวละคร ไม่เพียงถ่ายทอดบรรยากาศวิชาการของอิงเต๋อ แต่ยังเป็นฉากของจุดพลิกผันสำคัญหลายฉาก ฮวาเจ๋อเล่ยผู้เงียบขรึมและเศร้าสร้อยเคยสีไวโอลินที่นี่ ได้ข่าวการกลับมาของรุ่นพี่ท่ามกลางเสียงเพลง แล้วบังเอิญพบซานไช่ จุดประกายความผูกพันอันอบอุ่นระหว่างทั้งสอง อาคารแห่งนี้ยังเป็นพยานการปะทะที่ดุเดือดที่สุดครั้งหนึ่ง เมื่อซานไช่ทนการรังแกของเต้าหมิงซื่อและพวกไม่ไหว จึงตบหน้าเขาต่อหน้าทุกคน แสดง \"จิตวิญญาณหญ้าป่า\" ที่ไม่ยอมแพ้ในฉากที่น่าจดจำที่สุดฉากหนึ่ง",
+  "Men's Restroom": "ห้องน้ำชาย",
+  "Women's Restroom": "ห้องน้ำหญิง",
+  "Women's Restroom 2": "ห้องน้ำหญิง 2",
+  "Water Dispenser": "ตู้น้ำดื่ม",
+  "Water Dispenser 2": "ตู้น้ำดื่ม 2",
+  "The Common Class Building hosts key classroom and dramatic confrontation scenes in Meteor Garden.": "อาคารเรียนรวมเป็นฉากห้องเรียนและการเผชิญหน้าสำคัญของรักใสใสหัวใจสี่ดวง",
+  "Grand Auditorium": "หอประชุมใหญ่",
+  "The open plaza in front of the Grand Auditorium witnessed the pivotal confrontation where relationships in Meteor Garden fractured head-on for the first time. After senior Jing Tengtang returned to campus, F4 walked her around the grounds and crossed paths right here with Qinghe and Shan Cai, who were in the middle of being bullied. Confronted with the escalating harassment, the usually calm and reserved Hua Ze Lei broke his silence to step in and stop the bullies, sparking his very first direct clash with Dao Ming Si. Even in front of Jing Tengtang, he stood up for Qinghe and Shan Cai without hesitation, turning this stately campus landmark into a defining stage for both the rift in F4's friendship and a major emotional turning point.": "ลานกว้างหน้าหอประชุมใหญ่เป็นพยานการเผชิญหน้าครั้งสำคัญที่ความสัมพันธ์ของตัวละครแตกร้าวอย่างเปิดเผยเป็นครั้งแรก หลังรุ่นพี่เถิงถังจิ้งกลับมา F4 พาเธอเดินชมมหาวิทยาลัยและพบกับชิงเหอและซานไช่ที่กำลังถูกรังแกตรงจุดนี้ เมื่อเห็นการรังแกรุนแรงขึ้น ฮวาเจ๋อเล่ยผู้สุขุมเงียบขรึมก็ออกมาห้าม จนเกิดการปะทะโดยตรงกับเต้าหมิงซื่อเป็นครั้งแรก แม้อยู่ต่อหน้าเถิงถังจิ้ง เขาก็ปกป้องชิงเหอและซานไช่โดยไม่ลังเล ลานอันสง่างามแห่งนี้จึงเป็นฉากสำคัญของรอยร้าวใน F4 และจุดเปลี่ยนทางความรู้สึก",
+  "The plaza in front of the Grand Auditorium is a pivotal scene where Hua Ze Lei and Dao Ming Si first clash head-on.": "ลานหน้าหอประชุมใหญ่เป็นฉากสำคัญที่ฮวาเจ๋อเล่ยกับเต้าหมิงซื่อปะทะกันซึ่งหน้าเป็นครั้งแรก",
+  "Outside the Gymnasium": "ด้านนอกโรงยิม",
+  "Gymnasium": "โรงยิม",
+  "The striking red exterior of the Gymnasium is one of the most recognizable visual landmarks used in Meteor Garden to craft Yingde University's lavish grandeur. At the very start of Episode 1, the production opens on this bold red structure, cutting to two supporting female characters loudly flaunting their family wealth and extravagant accessories—instantly setting the tone for an elite campus obsessed with status and spectacle. Throughout the series, whenever the story transitions from off-campus back to school, the area around the Gymnasium frequently appears first as an establishing shot, anchoring viewers with a vivid and consistent sense of place.": "ผนังสีแดงสะดุดตาของโรงยิมเป็นหนึ่งในแลนด์มาร์กที่จดจำได้มากที่สุด ซึ่งใช้สร้างภาพความหรูหราของมหาวิทยาลัยอิงเต๋อ ต้นตอนที่ 1 เปิดเรื่องด้วยอาคารสีแดงหลังนี้ ตามด้วยตัวละครสมทบหญิงสองคนที่โอ้อวดฐานะและเครื่องประดับราคาแพง กำหนดโทนของมหาวิทยาลัยที่ให้ความสำคัญกับชนชั้นในทันที ตลอดทั้งเรื่อง เมื่อฉากตัดจากนอกมหาวิทยาลัยกลับเข้ามา บริเวณโรงยิมมักปรากฏเป็นภาพแรก ทำให้ผู้ชมจดจำสถานที่ได้อย่างชัดเจน",
+  "The exterior of the Gymnasium serves as an iconic opening and establishing visual landmark in the series.": "ด้านนอกโรงยิมเป็นภาพจำสำคัญของฉากเปิดเรื่องและฉากเปลี่ยนสถานที่ในละคร",
+  "Tree-Lined Avenue": "ถนนร่มไม้",
+  "Tree-Lined Avenue (Xiude Road)": "ถนนร่มไม้ (ถนนซิวเต๋อ)",
+  "The Tree-Lined Avenue runs along Xiude Road on campus, the route Shan Cai takes to school by bicycle or on foot in Meteor Garden. Rows of trees line both sides, and sunlight filtering through the leaves adds a fresh, youthful feel to these everyday scenes. In contrast to the grandeur of Yingde University, this leafy road reflects Shan Cai's ordinary yet resilient life. Take a stroll along this road to experience the atmosphere of the series.": "ถนนร่มไม้ตั้งอยู่บนถนนซิวเต๋อภายในมหาวิทยาลัย เป็นเส้นทางที่ซานไช่ขี่จักรยานหรือเดินไปเรียน ต้นไม้เรียงรายสองข้างทาง แสงแดดลอดผ่านกิ่งใบเพิ่มความสดใสแบบวัยรุ่นให้ฉากในชีวิตประจำวัน ต่างจากความหรูหราของอิงเต๋อ ถนนเขียวขจีสายนี้สะท้อนชีวิตที่เรียบง่ายแต่เข้มแข็งของซานไช่ ลองเดินเล่นตามถนนเส้นนี้เพื่อสัมผัสบรรยากาศของละคร",
+  "Tree-Lined Avenue is a scenic pedestrian walkway across campus.": "ถนนร่มไม้เป็นทางเดินชมวิวในมหาวิทยาลัย",
+  "Outdoor Swimming Pool": "สระว่ายน้ำกลางแจ้ง",
+  "Undergraduate Student Dormitory": "หอพักนักศึกษาปริญญาตรี",
+  "College of Humanities": "คณะมนุษยศาสตร์",
+  "College of Social Sciences": "คณะสังคมศาสตร์",
+  "College of Science": "คณะวิทยาศาสตร์",
+  "Faculty Housing": "บ้านพักอาจารย์",
+  "College of Management": "คณะบริหารจัดการ",
+  "Track and Field Stadium": "สนามกรีฑาและอัฒจันทร์",
+  "Outdoor Sports Courts": "สนามกีฬากลางแจ้ง",
+  "Tennis Courts": "สนามเทนนิส",
+  "Volleyball Courts": "สนามวอลเลย์บอล",
+  "Basketball Courts": "สนามบาสเกตบอล",
+  "Golf Course": "สนามกอล์ฟ",
+  "Kickball Field": "สนามคิกบอล",
+  "Baseball Field": "สนามเบสบอล",
+  "Landscape Garden": "สวนภูมิทัศน์",
+  "College of Law": "คณะนิติศาสตร์",
+  "College of Education Building I": "คณะศึกษาศาสตร์ อาคาร 1",
+  "College of Education Building II": "คณะศึกษาศาสตร์ อาคาร 2",
+  "Zhiyuan Building": "อาคารจื้อหย่วน",
+  "Student Activity Center": "ศูนย์กิจกรรมนักศึกษา",
+  "Administration Building": "อาคารสำนักงานอธิการบดี",
+  "A detailed history of the Administration Building is coming soon.": "ประวัติโดยละเอียดของอาคารสำนักงานอธิการบดีกำลังจัดทำ",
+  "View": "ดู",
+  "Next stop: ": "จุดต่อไป: ",
+  "Tour complete. Back to: ": "เที่ยวครบแล้ว กลับไปที่: ",
+  "Skip next, go to: ": "ข้ามจุดถัดไป ไปที่: ",
+  "Drama Still": "ภาพจากละคร",
+  "Current Photo": "ภาพปัจจุบัน",
+  "🎬 Drama Still (1/2)": "🎬 ภาพจากละคร (1/2)",
+  "← Swipe left for current photo": "← ปัดซ้ายเพื่อดูภาพปัจจุบัน",
+  "📷 Current Photo (2/2)": "📷 ภาพปัจจุบัน (2/2)",
+  "Swipe right for drama still →": "ปัดขวาเพื่อดูภาพจากละคร →",
+  "Details ›": "รายละเอียด ›",
+  "View Location": "ดูสถานที่"
+ },
+ "fr": {
+  "CCU Meteor Garden Attractions Guide": "Guide des lieux de Meteor Garden à la CCU",
+  "📍 Attractions": "📍 Lieux à voir",
+  "🏛️ Building History": "🏛️ Histoire des bâtiments",
+  "Campus map is not available yet": "Le plan du campus n'est pas encore disponible",
+  "🚶 Tour": "🚶 Visite guidée",
+  "Explore the campus attractions in the suggested order, or choose any stop you like.": "Découvrez les lieux du campus dans l'ordre suggéré, ou choisissez l'étape qui vous plaît.",
+  "← Back to Attraction": "← Retour au lieu",
+  "🏛️ History": "🏛️ Histoire",
+  "☰ More": "☰ Plus",
+  "ℹ️ About": "ℹ️ À propos",
+  "Our purpose: to help visitors drawn here by Meteor Garden easily find the filming locations, as well as restrooms, water dispensers, and more.": "Notre objectif : aider les visiteurs attirés par Meteor Garden à trouver facilement les lieux de tournage, ainsi que les toilettes, les fontaines à eau et plus encore.",
+  "📖 How to Use": "📖 Mode d'emploi",
+  "Double-tap or pinch the map to zoom in or out, then swipe to move around. Tap a map marker to view drama stills, current photos, and nearby facilities, or switch to Building History markers to read about campus buildings.": "Touchez deux fois ou pincez le plan pour zoomer, puis faites-le glisser pour vous déplacer. Touchez un repère pour voir les images de la série, les photos actuelles et les équipements à proximité, ou passez à l'histoire des bâtiments pour en savoir plus sur le campus.",
+  "🎓 Campus Information": "🎓 Informations sur le campus",
+  "Helpful notes for visitors exploring the campus, including observing traffic rules and keeping the campus clean.": "Conseils aux visiteurs, comme respecter les règles de circulation et garder le campus propre.",
+  "📷 Credits": "📷 Crédits",
+  "Drama still source: Meteor Garden Season 1 YouTube playlist": "Source des images de la série : playlist YouTube de Meteor Garden, saison 1",
+  "← Back to Building History": "← Retour à l'histoire des bâtiments",
+  "Map": "Plan",
+  "Tour": "Visite",
+  "History": "Histoire",
+  "More": "Plus",
+  "🎬 Filming Locations": "🎬 Lieux de tournage",
+  "🚻 Nearby Facilities": "🚻 Équipements à proximité",
+  "View Building History": "Voir l'histoire du bâtiment",
+  "National Chung Cheng University campus map": "Plan du campus de l'Université nationale Chung Cheng",
+  "🏛️ Building History & Overview": "🏛️ Histoire et présentation du bâtiment",
+  "Activity Center": "Centre d'activités",
+  "The area around the Activity Center connects several classic Meteor Garden scenes filled with youthful tension and everyday warmth. Qinghe's first appearance—where he warmly greets Shan Cai—was filmed here, and F4, the symbol of Yingde University's prestige, also appeared together at this spot, standing side by side looking out toward Tranquil Lake in one of the series' signature campus moments. Beyond serving as a key venue for campus events, this space witnessed the deep bond forged between Qinghe and Shan Cai through adversity: after Qinghe was bullied here by people sent by Dao Ming Si, he and Shan Cai stood side by side and pushed back against the bullies without backing down. Outside of those storms, the two also sat together on the stone benches outside the Activity Center facing Tranquil Lake, gazing across the shimmering water while trading lunchboxes—capturing a pure, heartfelt friendship amid the pressures of an elite campus.": "Les abords du centre d'activités réunissent plusieurs scènes classiques de Meteor Garden, pleines d'énergie juvénile et de chaleur quotidienne. C'est ici qu'a été tournée la première apparition de Qinghe, qui salue chaleureusement Shan Cai. Les F4, symbole du prestige de l'université Yingde, y sont aussi apparus côte à côte, contemplant le lac Tranquille. Haut lieu de la vie étudiante, cet espace a surtout vu naître le lien profond entre Qinghe et Shan Cai : après que Qinghe y a été malmené par les hommes de Dao Ming Si, tous deux ont tenu tête ensemble aux agresseurs sans reculer. Loin de ces tempêtes, ils s'asseyaient aussi sur les bancs de pierre face au lac pour échanger leurs déjeuners, image d'une amitié pure et sincère.",
+  "🚻 Restroom": "🚻 Toilettes",
+  "← Swipe left for vending machine": "← Balayez à gauche pour le distributeur",
+  "🥤 Vending Machine": "🥤 Distributeur automatique",
+  "Swipe right for restroom →": "Balayez à droite pour les toilettes →",
+  "The Activity Center area connects classic Meteor Garden scenes including Qinghe and Shan Cai's friendship, F4 looking toward Tranquil Lake, and lunchbox moments.": "Le centre d'activités réunit des scènes classiques : l'amitié de Qinghe et Shan Cai, les F4 face au lac Tranquille et les déjeuners partagés.",
+  "Quiet Lake": "Lac Tranquille",
+  "Quiet Lake is a campus scenic spot.": "Le lac Tranquille est un site pittoresque du campus.",
+  "Central Fountain": "Fontaine centrale",
+  "The expansive Central Fountain is not only the campus's most iconic landmark, but also a thread connecting the most moving memories of youth across both seasons of Meteor Garden. In Season 1, F4's classic walk on their way to the Activity Center passed right through here, creating a signature shot that captured their commanding presence. By Episode 1 of Meteor Garden II, the grand setting for the characters' graduation ceremony was likewise held around the Central Fountain. From everyday walks side by side across campus to the graduation moment marking the close of their youth, the fountain quietly witnessed their laughter, tears, and growth—carrying a wealth of campus memories.": "La vaste fontaine centrale n'est pas seulement le repère le plus emblématique du campus : elle relie aussi les souvenirs les plus émouvants des deux saisons de Meteor Garden. Dans la saison 1, la célèbre marche des F4 vers le centre d'activités passait par ici, un plan devenu emblématique de leur prestance. Dans l'épisode 1 de Meteor Garden II, la grande cérémonie de remise des diplômes s'est également tenue autour de la fontaine. Des promenades quotidiennes jusqu'au jour du diplôme, elle a été le témoin discret de leurs rires, de leurs larmes et de leur passage à l'âge adulte.",
+  "The Central Fountain is a landmark at the center of campus.": "La fontaine centrale est un repère au cœur du campus.",
+  "Library and Information Building": "Bibliothèque et centre d'information",
+  "Library and Information Building Basement Lockers": "Casiers au sous-sol de la bibliothèque",
+  "Located in the basement of the Library and Information Building, the locker area is an iconic setting that opens campus life in Episode 1 of Meteor Garden. The classic opening scene where Shan Cai grabs her books and chats about everyday campus life with her friend was filmed here. Yet this seemingly ordinary row of lockers also serves as the most feared symbol of power at Yingde University: any student targeted by F4 finds a \"red card\" inside their locker signaling the start of a nightmare. Qinghe received one here right after enrolling and was immediately bullied relentlessly by Dao Ming Si's lackeys. Tucked away in the basement, this space captures the sharp dramatic contrast between ordinary youth and class-driven bullying throughout the series.": "Situés au sous-sol de la bibliothèque, les casiers sont un décor culte qui ouvre la vie étudiante dans l'épisode 1 de Meteor Garden. La célèbre scène d'ouverture, où Shan Cai prend ses livres en bavardant avec son amie, a été tournée ici. Mais cette rangée en apparence banale est aussi le symbole le plus redouté du pouvoir à Yingde : l'étudiant visé par les F4 découvre un « carton rouge » dans son casier, signe que le cauchemar commence. Qinghe en a reçu un ici juste après son inscription et a aussitôt été persécuté par les sbires de Dao Ming Si. Ce sous-sol résume le contraste entre une jeunesse ordinaire et le harcèlement de classe.",
+  "Library and Information Building Basement Pantry": "Coin repas au sous-sol de la bibliothèque",
+  "Located on campus, this pantry serves as F4's go-to spot for casual meals and hangouts in Meteor Garden, and also witnesses a pivotal emotional turning point in the series. When senior Jing Tengtang returned to campus, she gathered here with F4 to share a meal and catch up. During the meal, she formally introduced the son of the dean of Yanshi College to F4 and brought him into the conversation; what looked like a relaxed chat quietly shifted the delicate dynamics among everyone at the table. Reserved and quiet by nature, Hua Ze Lei was deeply stirred by the exchange and underwent a profound change of heart, shaping the emotional trajectory and plot that followed and turning this compact space into a vital stage for the characters' evolving relationships.": "Ce coin repas du campus est le repaire favori des F4 dans Meteor Garden, et le théâtre d'un tournant sentimental. Lorsque Jing Tengtang, une aînée, est revenue à l'université, elle y a partagé un repas avec les F4. Elle leur a alors présenté officiellement le fils du doyen du collège Yanshi et l'a intégré à la conversation ; ce qui semblait un échange détendu a discrètement modifié l'équilibre autour de la table. Réservé et discret, Hua Ze Lei en a été profondément bouleversé, ce qui a orienté la suite de l'intrigue et des sentiments.",
+  "Lockers": "Casiers",
+  "Vending Machine & Water Dispenser": "Distributeur et fontaine à eau",
+  "Restroom": "Toilettes",
+  "Co-designed by Pan Shii and Wang Chiu-Hwa, the Library and Information Building is a core landmark of CCU.": "Conçue par Pan Shii et Wang Chiu-Hwa, la bibliothèque est un bâtiment phare de la CCU.",
+  "General Classroom Building": "Bâtiment des salles de cours",
+  "Common Class Building": "Bâtiment des cours communs",
+  "As the main setting for everyday classes in Meteor Garden, the Common Class Building not only captures the academic atmosphere of Yingde University, but also holds several pivotal scenes that shift the story forward. Quiet and melancholic Hua Ze Lei once played the violin here, receiving news of his senior's upcoming return amid the lingering melody before running into Shan Cai by chance—sparking a subtle, warm connection between the two. At the same time, this scholarly building witnessed one of the series' most explosive confrontations: pushed past her limit by bullying from Dao Ming Si and his crowd, Shan Cai delivered a resounding slap across Dao Ming Si's face in front of everyone, embodying her fearless \"weed spirit\" in one of Meteor Garden's most unforgettable moments.": "Principal lieu des cours dans Meteor Garden, ce bâtiment restitue l'atmosphère studieuse de Yingde et accueille plusieurs scènes charnières. Hua Ze Lei, calme et mélancolique, y a joué du violon ; il y apprend le retour prochain de son aînée avant de croiser Shan Cai, amorçant entre eux un lien subtil et chaleureux. C'est aussi ici qu'éclate l'un des affrontements les plus marquants : poussée à bout par les brimades de Dao Ming Si et de sa bande, Shan Cai le gifle devant tout le monde, incarnant son « esprit d'herbe folle » indomptable.",
+  "Men's Restroom": "Toilettes hommes",
+  "Women's Restroom": "Toilettes femmes",
+  "Women's Restroom 2": "Toilettes femmes 2",
+  "Water Dispenser": "Fontaine à eau",
+  "Water Dispenser 2": "Fontaine à eau 2",
+  "The Common Class Building hosts key classroom and dramatic confrontation scenes in Meteor Garden.": "Ce bâtiment accueille des scènes de cours et d'affrontement majeures de Meteor Garden.",
+  "Grand Auditorium": "Grand auditorium",
+  "The open plaza in front of the Grand Auditorium witnessed the pivotal confrontation where relationships in Meteor Garden fractured head-on for the first time. After senior Jing Tengtang returned to campus, F4 walked her around the grounds and crossed paths right here with Qinghe and Shan Cai, who were in the middle of being bullied. Confronted with the escalating harassment, the usually calm and reserved Hua Ze Lei broke his silence to step in and stop the bullies, sparking his very first direct clash with Dao Ming Si. Even in front of Jing Tengtang, he stood up for Qinghe and Shan Cai without hesitation, turning this stately campus landmark into a defining stage for both the rift in F4's friendship and a major emotional turning point.": "La vaste esplanade devant le grand auditorium a vu les relations de Meteor Garden se briser ouvertement pour la première fois. De retour à l'université, Jing Tengtang visitait le campus avec les F4 quand ils ont croisé ici Qinghe et Shan Cai, en train d'être malmenés. Face à l'escalade, Hua Ze Lei, d'ordinaire si calme, est sorti de son silence pour arrêter les agresseurs, provoquant son premier affrontement direct avec Dao Ming Si. Même devant Jing Tengtang, il a défendu Qinghe et Shan Cai sans hésiter, faisant de ce lieu le décor d'une fracture au sein des F4 et d'un grand tournant sentimental.",
+  "The plaza in front of the Grand Auditorium is a pivotal scene where Hua Ze Lei and Dao Ming Si first clash head-on.": "L'esplanade du grand auditorium est le lieu du premier affrontement direct entre Hua Ze Lei et Dao Ming Si.",
+  "Outside the Gymnasium": "Extérieur du gymnase",
+  "Gymnasium": "Gymnase",
+  "The striking red exterior of the Gymnasium is one of the most recognizable visual landmarks used in Meteor Garden to craft Yingde University's lavish grandeur. At the very start of Episode 1, the production opens on this bold red structure, cutting to two supporting female characters loudly flaunting their family wealth and extravagant accessories—instantly setting the tone for an elite campus obsessed with status and spectacle. Throughout the series, whenever the story transitions from off-campus back to school, the area around the Gymnasium frequently appears first as an establishing shot, anchoring viewers with a vivid and consistent sense of place.": "La façade rouge vif du gymnase est l'un des repères visuels les plus reconnaissables utilisés dans Meteor Garden pour évoquer le faste de l'université Yingde. Dès le début de l'épisode 1, la série s'ouvre sur ce bâtiment, puis montre deux personnages secondaires affichant leur fortune et leurs bijoux, donnant d'emblée le ton d'un campus obsédé par le statut. Par la suite, chaque retour à l'université s'ouvre souvent sur les abords du gymnase, offrant au public un repère clair et constant.",
+  "The exterior of the Gymnasium serves as an iconic opening and establishing visual landmark in the series.": "L'extérieur du gymnase est un décor emblématique des plans d'ouverture et de transition de la série.",
+  "Tree-Lined Avenue": "Allée bordée d'arbres",
+  "Tree-Lined Avenue (Xiude Road)": "Allée bordée d'arbres (route Xiude)",
+  "The Tree-Lined Avenue runs along Xiude Road on campus, the route Shan Cai takes to school by bicycle or on foot in Meteor Garden. Rows of trees line both sides, and sunlight filtering through the leaves adds a fresh, youthful feel to these everyday scenes. In contrast to the grandeur of Yingde University, this leafy road reflects Shan Cai's ordinary yet resilient life. Take a stroll along this road to experience the atmosphere of the series.": "Cette allée longe la route Xiude, sur le campus : c'est le chemin que Shan Cai emprunte à vélo ou à pied pour aller en cours. Des rangées d'arbres la bordent, et la lumière filtrant à travers les feuilles donne à ces scènes quotidiennes une fraîcheur juvénile. Loin du faste de Yingde, cette route verdoyante reflète la vie simple mais tenace de Shan Cai. Promenez-vous-y pour retrouver l'atmosphère de la série.",
+  "Tree-Lined Avenue is a scenic pedestrian walkway across campus.": "Cette allée est une promenade pittoresque à travers le campus.",
+  "Outdoor Swimming Pool": "Piscine extérieure",
+  "Undergraduate Student Dormitory": "Résidence des étudiants de licence",
+  "College of Humanities": "Faculté des lettres",
+  "College of Social Sciences": "Faculté des sciences sociales",
+  "College of Science": "Faculté des sciences",
+  "Faculty Housing": "Logements des enseignants",
+  "College of Management": "Faculté de gestion",
+  "Track and Field Stadium": "Stade d'athlétisme",
+  "Outdoor Sports Courts": "Terrains de sport extérieurs",
+  "Tennis Courts": "Courts de tennis",
+  "Volleyball Courts": "Terrains de volley-ball",
+  "Basketball Courts": "Terrains de basket-ball",
+  "Golf Course": "Terrain de golf",
+  "Kickball Field": "Terrain de kickball",
+  "Baseball Field": "Terrain de baseball",
+  "Landscape Garden": "Jardin paysager",
+  "College of Law": "Faculté de droit",
+  "College of Education Building I": "Faculté d'éducation, bâtiment I",
+  "College of Education Building II": "Faculté d'éducation, bâtiment II",
+  "Zhiyuan Building": "Bâtiment Zhiyuan",
+  "Student Activity Center": "Centre d'activités étudiantes",
+  "Administration Building": "Bâtiment administratif",
+  "A detailed history of the Administration Building is coming soon.": "L'histoire détaillée du bâtiment administratif sera bientôt disponible.",
+  "View": "Voir",
+  "Next stop: ": "Étape suivante : ",
+  "Tour complete. Back to: ": "Visite terminée. Retour à : ",
+  "Skip next, go to: ": "Passer une étape, aller à : ",
+  "Drama Still": "Image de la série",
+  "Current Photo": "Photo actuelle",
+  "🎬 Drama Still (1/2)": "🎬 Image de la série (1/2)",
+  "← Swipe left for current photo": "← Balayez à gauche pour la photo actuelle",
+  "📷 Current Photo (2/2)": "📷 Photo actuelle (2/2)",
+  "Swipe right for drama still →": "Balayez à droite pour l'image de la série →",
+  "Details ›": "Détails ›",
+  "View Location": "Voir le lieu"
+ }
+};
+
+// 建築歷史全文尚未翻譯時的提示
+const historyNotes = {
+ "tl": "(Sa Ingles muna ang detalyadong kasaysayan.)",
+ "th": "(ประวัติโดยละเอียดมีเฉพาะภาษาอังกฤษในขณะนี้)",
+ "fr": "(L'histoire détaillée est pour l'instant disponible en anglais.)"
+};
+
 function textFor(zh, en) {
-  return currentLanguage === "zh" ? zh : en;
+  if (currentLanguage === "zh") return zh;
+  return (translations[currentLanguage] || {})[en] || en;
+}
+
+function historyFor(building) {
+  const text = textFor(building.historyZh, building.historyEn);
+  const untranslated = text === building.historyEn && historyNotes[currentLanguage];
+  return untranslated ? historyNotes[currentLanguage] + "\n\n" + text : text;
 }
 
 function setMapMode(mode) {
@@ -677,8 +1025,8 @@ function updateCategoryButtons() {
   if (histBtn) histBtn.classList.toggle("active", currentMapMode === "history");
 }
 
-function toggleLanguage() {
-  currentLanguage = currentLanguage === "zh" ? "en" : "zh";
+function setLanguage(language) {
+  currentLanguage = language;
   applyLanguage();
   renderMarkers();
   renderHistory();
@@ -696,17 +1044,22 @@ function toggleLanguage() {
 }
 
 function applyLanguage() {
-  document.documentElement.lang = currentLanguage === "zh" ? "zh-Hant" : "en";
+  document.documentElement.lang = { zh: "zh-Hant", tl: "fil" }[currentLanguage] || currentLanguage;
   document.title = textFor("CCU 流星花園導覽", "CCU Meteor Garden Attractions Guide");
 
   document.querySelectorAll("[data-zh][data-en]").forEach(element => {
-    element.textContent = currentLanguage === "zh"
-      ? element.dataset.zh
-      : element.dataset.en;
+    element.textContent = textFor(element.dataset.zh, element.dataset.en);
   });
 
-  document.getElementById("languageButton").textContent =
-    currentLanguage === "zh" ? "EN" : "中文";
+  // 右上角固定顯示 Language，清單中以 ✓ 標示目前語言
+  const select = document.getElementById("languageSelect");
+  Array.from(select.options).slice(1).forEach(option => {
+    option.textContent = option.textContent.replace("✓ ", "");
+    if (option.value === currentLanguage) {
+      option.textContent = "✓ " + option.textContent;
+    }
+  });
+  select.selectedIndex = 0;
 
   document.getElementById("sceneSectionTitle").textContent =
     textFor("🎬 劇中取景位置", "🎬 Filming Locations");
@@ -956,7 +1309,7 @@ const buildings = [
     nameEn: "Tree-Lined Avenue",
     isAttraction: true,
     showInHistory: false,
-    x: 25.71, y: 23.00,
+    x: 10.71, y: 23.00,
     filmingLocations: [
       {
         id: "avenue-scene-main",
@@ -1213,7 +1566,7 @@ function renderMarkers() {
       (building.x === undefined ? [] : [building]);
 
     points.forEach(point => {
-      let name = currentLanguage === "zh" ? building.nameZh : building.nameEn;
+      let name = textFor(building.nameZh, building.nameEn);
       if (point.labelZh) {
         name += " " + textFor(point.labelZh, point.labelEn);
       }
@@ -1259,7 +1612,7 @@ function openPopup(buildingId) {
   const building = buildings.find(item => item.id === buildingId);
   if (!building) return;
 
-  const name = currentLanguage === "zh" ? building.nameZh : building.nameEn;
+  const name = textFor(building.nameZh, building.nameEn);
   document.getElementById("popupBuildingName").textContent = name;
 
   document.getElementById("attractionPopupContent").style.display = "block";
@@ -1284,14 +1637,14 @@ function openHistoryPopup(buildingId) {
   const building = buildings.find(item => item.id === buildingId);
   if (!building) return;
 
-  const name = currentLanguage === "zh" ? building.nameZh : building.nameEn;
+  const name = textFor(building.nameZh, building.nameEn);
   document.getElementById("popupBuildingName").textContent = name;
 
   document.getElementById("attractionPopupContent").style.display = "none";
   document.getElementById("historyPopupContent").style.display = "block";
 
   document.getElementById("historyPopupText").textContent =
-    currentLanguage === "zh" ? building.historyZh : building.historyEn;
+    historyFor(building);
 
   document.getElementById("popupBackButton").style.display = "none";
   document.querySelector("#buildingPopup .close-btn").style.display = "";
@@ -1318,7 +1671,7 @@ function renderNextStop(building) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = className;
-    button.textContent = label + (currentLanguage === "zh" ? target.nameZh : target.nameEn);
+    button.textContent = label + (textFor(target.nameZh, target.nameEn));
     button.onclick = () => openPopup(target.id);
     box.appendChild(button);
   };
@@ -1409,7 +1762,7 @@ function renderScenes(building) {
     if (building.filmingLocations.length > 1) {
       const title = document.createElement("h3");
       title.textContent = (index + 1) + ". " +
-        (currentLanguage === "zh" ? scene.nameZh : scene.nameEn);
+        (textFor(scene.nameZh, scene.nameEn));
       card.appendChild(title);
     }
 
@@ -1418,7 +1771,7 @@ function renderScenes(building) {
     const sceneDescription = document.createElement("p");
     sceneDescription.className = "scene-description";
     sceneDescription.textContent =
-      currentLanguage === "zh" ? scene.descriptionZh : scene.descriptionEn;
+      textFor(scene.descriptionZh, scene.descriptionEn);
 
     card.appendChild(sceneDescription);
     sceneList.appendChild(card);
@@ -1518,7 +1871,7 @@ function renderFacilities(building) {
     const title = document.createElement("div");
     title.className = "facility-title";
     title.textContent = facility.icon + " " +
-      (currentLanguage === "zh" ? facility.nameZh : facility.nameEn);
+      (textFor(facility.nameZh, facility.nameEn));
     item.appendChild(title);
 
     if (facility.videoUrl) {
@@ -1571,7 +1924,7 @@ function renderHistory() {
     header.className = "history-row-header";
 
     const title = document.createElement("h3");
-    title.textContent = currentLanguage === "zh" ? building.nameZh : building.nameEn;
+    title.textContent = textFor(building.nameZh, building.nameEn);
 
     const button = document.createElement("button");
     button.type = "button";
@@ -1582,7 +1935,7 @@ function renderHistory() {
     detail.className = "history-detail";
 
     const paragraph = document.createElement("p");
-    paragraph.textContent = currentLanguage === "zh" ? building.historyZh : building.historyEn;
+    paragraph.textContent = historyFor(building);
     detail.appendChild(paragraph);
 
     header.onclick = () => openHistoryCard(building.id);
@@ -1664,7 +2017,7 @@ function renderTour() {
 
     const title = document.createElement("h3");
     title.textContent = (index + 1) + ". " +
-      (currentLanguage === "zh" ? building.nameZh : building.nameEn);
+      (textFor(building.nameZh, building.nameEn));
 
     const button = document.createElement("button");
     button.type = "button";
